@@ -344,9 +344,15 @@
     var filtBtn = document.querySelector('.kat-filt');
     var prikazi = filt.querySelector('.filt-prikazi');
     var prazno = document.querySelector('.mk-prazno');
-    var GRUPE = ['tip', 'oblik', 'brend', 'cena', 'prov'];
+    var GRUPE = [];
+    boxes.forEach(function (b) { if (GRUPE.indexOf(b.name) < 0) GRUPE.push(b.name); });
     var CENE = { c1: [0, 5000], c2: [5000, 7000], c3: [7000, 1e9] };
-    var okvira = function (n) { return n % 10 === 1 && n % 100 !== 11 ? 'okvir' : 'okvira'; };
+    var jeFut = kn.getAttribute('data-rec') === 'futrola';
+    var rec = function (n) {
+      var d = n % 10, s = n % 100;
+      if (jeFut) return d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'futrole' : 'futrola';
+      return d === 1 && s !== 11 ? 'okvir' : 'okvira';
+    };
     var stanje = function () {
       var st = {};
       GRUPE.forEach(function (g) { st[g] = boxes.filter(function (b) { return b.name === g && b.checked; }).map(function (b) { return b.value; }); });
@@ -359,15 +365,17 @@
         return c > 0 && vals.some(function (v) { return c >= CENE[v][0] && c < CENE[v][1]; });
       }
       var attr = g === 'prov' ? 'data-providni' : 'data-' + g;
-      return vals.indexOf(li.getAttribute(attr)) > -1;
+      return (li.getAttribute(attr) || '').split(' ').some(function (x) { return vals.indexOf(x) > -1; });
     };
     var prolazi = function (li, st, osim) {
       return GRUPE.every(function (g) { return g === osim || odgovara(li, g, st[g]); });
     };
+    var tekst = function (li, k) { return li.querySelector(k).textContent; };
     var sortiraj = function () {
       var v = sortS.value;
       var red = kartice.slice().sort(function (a, b) {
         if (v === 'pre') return a.getAttribute('data-red') - b.getAttribute('data-red');
+        if (v === 'ime') return tekst(a, '.kp-ime').localeCompare(tekst(b, '.kp-ime'), 'sr-Latn') || tekst(a, '.kp-dod').localeCompare(tekst(b, '.kp-dod'), 'sr-Latn');
         var ca = parseInt(a.getAttribute('data-cena'), 10) || 0, cb = parseInt(b.getAttribute('data-cena'), 10) || 0;
         if (!ca !== !cb) return ca ? -1 : 1; // okviri bez cene idu na kraj
         return (v === 'jef' ? ca - cb : cb - ca) || (a.getAttribute('data-red') - b.getAttribute('data-red'));
@@ -387,8 +395,8 @@
         lab.classList.toggle('is-nula', c === 0 && !b.checked);
       });
       katN.textContent = String(vis);
-      katN.nextSibling.textContent = ' ' + okvira(vis);
-      prikazi.textContent = 'Prikaži ' + vis + ' ' + okvira(vis);
+      katN.nextSibling.textContent = ' ' + rec(vis);
+      prikazi.textContent = 'Prikaži ' + vis + ' ' + rec(vis);
       prazno.hidden = vis > 0;
       var izabrane = boxes.filter(function (b) { return b.checked; });
       n = izabrane.length;
@@ -418,9 +426,17 @@
     location.search.slice(1).split('&').forEach(function (par) {
       var kv = par.split('='); if (!kv[1]) return;
       var vals = decodeURIComponent(kv[1]).split(',');
-      if (kv[0] === 'sort') { sortS.value = vals[0]; return; }
+      if (kv[0] === 'sort') { if (sortS.querySelector('option[value="' + vals[0].replace(/[^a-z]/g, '') + '"]')) sortS.value = vals[0]; return; }
       boxes.forEach(function (b) { if (b.name === kv[0] && vals.indexOf(b.value) > -1) b.checked = true; });
     });
+    var modelIzAdrese = function () {
+      var h = location.hash.slice(1);
+      if (!h || !boxes.some(function (b) { return b.name === 'model' && b.value === h; })) return false;
+      boxes.forEach(function (b) { b.checked = b.name === 'model' && b.value === h; });
+      primeni();
+      return true;
+    };
+    window.addEventListener('hashchange', modelIzAdrese);
     boxes.forEach(function (b) { b.addEventListener('change', function () { primeni(); }); });
     sortS.addEventListener('change', function () { primeni(); });
     document.querySelectorAll('.filt-reset').forEach(function (r) { r.addEventListener('click', ponisti); });
@@ -434,7 +450,7 @@
       if (window.pageYOffset > y) window.scrollTo(0, y);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && filt.classList.contains('is-open')) zatvori(); });
-    primeni(true);
+    if (!modelIzAdrese()) primeni(true);
   }
   var op = document.getElementById('okvir');
   var opEl = document.getElementById('okvir-data');
