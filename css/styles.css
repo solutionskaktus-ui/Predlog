@@ -1279,6 +1279,9 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 .op-fu-pog button[aria-current="true"] { opacity: 1; box-shadow: 0 2px 0 var(--violet); }
 .op-fu-pog img { display: block; width: 100%; height: auto; }
 
+.op-tm-sl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.op-tm-sl img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #F0F0F0; }
+
 .op-stakla { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
 .op-stakla legend { padding: 0; margin-bottom: 8px; }
 .op-st-lista { display: grid; border-top: 1px solid var(--lilac-200); }
@@ -1323,6 +1326,7 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 }
 
 .cart-body .field--small + .field--small { margin-top: 6px; }
+.cart-fut-tm { margin-top: 6px; font-size: .9375rem; color: var(--ink-soft); }
 .rx-info { font-size: .9375rem; color: var(--ink-soft); }
 .dogovor { margin-top: 8px; }
 .dogovor > p:not(.pickup) { max-width: 60ch; }

@@ -542,12 +542,10 @@
       var b = OK.boje[opBoja], c = b.cena || OK.cena, st = null;
       OK.stakla.forEach(function (x) { if (x.naziv === inp.value) st = x; });
       if (!c || !st) { el.innerHTML = ''; return; }
-      var fc = !OK.futrola && opFut && opFut.value ? (OK.futrola_cena || 0) : 0;
-      var ft = fc ? ' + futrola ' + tacke(fc) : '';
-      if (st.radnja) { el.innerHTML = 'Okvir <b>' + tacke(c + fc) + ' RSD</b>' + (fc ? ' <span>(sa futrolom)</span>' : '') + ', stakla biramo u radnji.'; return; }
-      if (st.bez) { el.innerHTML = 'Ukupno: <b>' + tacke(c + fc) + ' RSD</b>' + (fc ? ' <span>(okvir ' + tacke(c) + ft + ')</span>' : ', samo okvir.'); return; }
+      if (st.radnja) { el.innerHTML = 'Okvir <b>' + tacke(c) + ' RSD</b>, stakla biramo u radnji.'; return; }
+      if (st.bez) { el.innerHTML = 'Ukupno: <b>' + tacke(c) + ' RSD</b>, samo okvir.'; return; }
       var sc = st.cena || st.cena_od;
-      el.innerHTML = 'Ukupno' + (st.cena_od ? ' od' : '') + ': <b>' + tacke(c + sc + fc) + ' RSD</b> <span>(okvir ' + tacke(c) + ' + stakla ' + (st.cena_od ? 'od ' : '') + tacke(sc) + ft + ')</span>';
+      el.innerHTML = 'Ukupno' + (st.cena_od ? ' od' : '') + ': <b>' + tacke(c + sc) + ' RSD</b> <span>(okvir ' + tacke(c) + ' + stakla ' + (st.cena_od ? 'od ' : '') + tacke(sc) + ')</span>';
     };
     op.querySelectorAll('.op-st input').forEach(function (r) {
       r.addEventListener('change', function () {
@@ -893,10 +891,11 @@
       items.forEach(function (it) {
         var st = nadjiSt(it.staklo);
         if (!st) { it.staklo = RADNJA; st = nadjiSt(RADNJA); ispravka = true; }
-        var tmF = (it.tm || /^tony-morgan/.test(it.slug || '')) && it.futrola ? (KD.futrola_dodatna || 0) : 0;
+        var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
+        if (tmOkvir && it.futrola) { it.futrola = ''; ispravka = true; }
         var nema = nemaOkvira(it);
         if (!nema) {
-          total += (it.cena || 0) + stCena(st) + tmF;
+          total += (it.cena || 0) + stCena(st);
           if (st && st.cena_od) od = true;
           if (st && st.radnja) uRadnji = true;
         }
@@ -907,18 +906,14 @@
         var okv = it.cena ? rsd(it.cena) : 'na upit';
         li.querySelector('.cart-price').textContent = !st || st.radnja ? 'Okvir ' + okv + ', stakla u radnji'
           : st.bez ? 'Okvir ' + okv + ', bez stakala'
-          : 'Okvir ' + okv + ' + stakla ' + (st.cena_od ? 'od ' : '') + rsd(stCena(st)) + (tmF ? ' + futrola ' + rsd(tmF) : '') + (it.cena ? ' = ' + (st.cena_od ? 'od ' : '') + rsd(it.cena + stCena(st) + tmF) : '');
-        if (tmF && (!st || st.radnja || st.bez)) li.querySelector('.cart-price').textContent += ', dodatna futrola ' + rsd(tmF);
+          : 'Okvir ' + okv + ' + stakla ' + (st.cena_od ? 'od ' : '') + rsd(stCena(st)) + (it.cena ? ' = ' + (st.cena_od ? 'od ' : '') + rsd(it.cena + stCena(st)) : '');
         var promeni = function (k, v) { var all = cartItems(); all.forEach(function (x) { if (x.id === it.id) x[k] = v; }); writeCart(all); render(); };
         var sel = li.querySelector('.cart-staklo'); sel.value = it.staklo;
         sel.addEventListener('change', function () { promeni('staklo', sel.value); });
-        var fw = li.querySelector('.cart-fut-wrap'), fs = li.querySelector('.cart-fut');
+        var fw = li.querySelector('.cart-fut-wrap'), fs = li.querySelector('.cart-fut'), ftm = li.querySelector('.cart-fut-tm');
+        if (ftm) ftm.hidden = !tmOkvir;
         if (fw) {
-          fw.hidden = false;
-          var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
-          fw.querySelector('span').textContent = tmOkvir ? 'Dodatna futrola (Tony Morgan futrola je uključena)' : 'Futrola';
-          fs.options[0].textContent = tmOkvir ? 'Bez dodatne futrole' : 'Bez futrole';
-          [].slice.call(fs.options, 1).forEach(function (o) { o.textContent = o.value + (tmOkvir && KD.futrola_dodatna ? ', ' + rsd(KD.futrola_dodatna) : ''); });
+          fw.hidden = tmOkvir;
           if (it.futrola && ![].some.call(fs.options, function (o) { return o.value === it.futrola; })) fs.insertAdjacentHTML('beforeend', '<option></option>'), fs.lastChild.textContent = it.futrola;
           fs.value = it.futrola || '';
           fs.addEventListener('change', function () { promeni('futrola', fs.value); });
@@ -1074,12 +1069,12 @@
       var total = 0, od = false;
       var lines = items.map(function (it, i) {
         var st = nadjiSt(it.staklo);
-        var tmF = (it.tm || /^tony-morgan/.test(it.slug || '')) && it.futrola ? (KD.futrola_dodatna || 0) : 0;
-        total += (it.cena || 0) + stCena(st) + tmF;
+        var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
+        total += (it.cena || 0) + stCena(st);
         if (st && st.cena_od) od = true;
         var sc = !st || st.radnja ? 'bira se u radnji' : st.bez ? '0' : (st.cena_od ? 'od ' : '') + rsd(stCena(st));
         return (i + 1) + '. ' + it.ime + (it.boja ? ', ' + it.boja : '') + (it.sifra ? ' (šifra ' + it.sifra + ')' : '') +
-          ', okvir ' + (it.cena ? rsd(it.cena) : 'cena na upit') + ', stakla: ' + it.staklo + ' (' + sc + ')' + (it.futrola ? ', futrola: ' + it.futrola + (tmF ? ' (dodatna, ' + rsd(tmF) + ')' : '') : '');
+          ', okvir ' + (it.cena ? rsd(it.cena) : 'cena na upit') + ', stakla: ' + it.staklo + ' (' + sc + ')' + (tmOkvir ? ', futrola: Tony Morgan (uz okvir)' : it.futrola ? ', futrola: ' + it.futrola : '');
       });
       var v = function (k) { return String(f.get(k) || '').trim() || '-'; };
       var data = {
@@ -1126,7 +1121,7 @@
       var telo = data;
       if (api) {
         telo = {
-          stavke: items.map(function (it) { return { slug: it.slug, boja: it.boja, staklo: it.staklo, futrola: it.futrola || '' }; }),
+          stavke: items.map(function (it) { return { slug: it.slug, boja: it.boja, staklo: it.staklo, futrola: it.tm || /^tony-morgan/.test(it.slug || '') ? '' : it.futrola || '' }; }),
           dioptrija: items.map(function (it, i) {
             var o = { nacin: f.get('dn_' + i) || 'Upisaću dioptriju' };
             rxKljucevi.forEach(function (k) { o[k] = String(f.get('r' + i + '_' + k) || '').trim(); });
