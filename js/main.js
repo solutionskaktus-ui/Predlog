@@ -97,8 +97,15 @@
     if (!reduceMotion && nhNext) {
       var nhClamp = function (x, lo, hi) { return Math.min(hi, Math.max(lo, x)); };
       var nhTicking = false;
+      var nhVeliki = window.matchMedia('(min-width: 760px)');
       var nhUpdate = function () {
         nhTicking = false;
+        if (!nhVeliki.matches) {
+          nh.style.filter = nh.style.transform = nh.style.opacity = nh.style.visibility = '';
+          nhNext.style.filter = nhNext.style.opacity = '';
+          if (nhIzrez) nhIzrez.style.transform = nhIzrez.style.opacity = '';
+          return;
+        }
         var k = nhClamp(window.scrollY / window.innerHeight, 0, 1);
         var blur = k * 14, op = nhClamp(1 - k * 1.45, 0, 1);
         nh.style.filter = blur > .2 ? 'blur(' + blur.toFixed(1) + 'px)' : '';

@@ -373,8 +373,11 @@ p { color: var(--ink-soft); }
 .nh ~ .cover { background: transparent; }
 .nh ~ .cover > .wall:first-child { background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .nh { position: sticky; top: 0; }
   .js .nh ~ .cover { margin-top: 0; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 760px) {
+  .js .nh { position: sticky; top: 0; }
 }
 
 
@@ -1151,7 +1154,11 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
   letter-spacing: -.025em; text-transform: uppercase; color: var(--ink); white-space: normal; text-wrap: balance; }
 .nh-izrez { position: absolute; z-index: 2; left: 50%; top: 50%; width: 300%; max-width: none; height: auto; pointer-events: none;
   transform: translate(-23.5%, -49.2%) rotate(-9deg); transform-origin: 23.5% 49.2%; will-change: transform, opacity; }
-.nh-trake { position: relative; z-index: 3; width: 100%; max-width: 440px; display: grid; gap: 10px; margin-top: clamp(30px, 6svh, 56px); }
+.nh-trake { position: relative; z-index: 3; width: 100%; max-width: 440px; display: grid; gap: 4px; margin-top: clamp(14px, 3svh, 32px); }
+
+.nh-tr { display: grid; }
+.nh-oznaka { display: flex; align-items: flex-end; gap: 4px; margin: 10px 0 -2px 8px; font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #111; text-align: left; }
+.nh-oznaka svg { width: 40px; height: 36px; flex: none; transform: translateY(14px); }
 .nh-traka { display: flex; align-items: center; height: clamp(92px, 14.5svh, 132px); padding-left: 20px; border-radius: var(--r-soft); background: #F3EDF5; color: var(--ink);
   overflow: hidden; transition: transform .25s var(--ease), box-shadow .35s var(--ease); -webkit-tap-highlight-color: transparent; }
 .nh-traka span { flex: 1; display: flex; flex-direction: column; text-align: left; }
@@ -1173,6 +1180,7 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 @media (max-height: 700px) {
   .nh--a .nh-hl { font-size: clamp(2.125rem, 10vw, 2.5rem); }
   .nh-traka { height: 84px; } .nh-traka b { font-size: 1.75rem; }
+  .nh-oznaka { margin-top: 6px; } .nh-oznaka svg { width: 34px; height: 30px; transform: translateY(8px); }
   .nh-poziv { min-height: 52px; }
 }
 @media (min-width: 900px) {
