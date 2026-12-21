@@ -444,7 +444,7 @@ p { color: var(--ink-soft); }
   border-bottom: 1px solid var(--line);
 }
 .svc-list li:first-child { border-top: 1px solid var(--line); }
-.svc-list h3 { font-size: 17px; font-weight: 700; }
+.svc-list h2, .svc-list h3 { font-size: 17px; font-weight: 700; }
 .svc-time { font-family: var(--font-num); font-weight: 600; font-size: 21px; line-height: 1.1; color: var(--violet); text-align: right; white-space: nowrap; }
 .svc-list p { grid-column: 1 / -1; margin-top: 2px; font-size: 15px; }
 .svc-note { text-align: center; font-size: 15px; margin: 24px 0 18px; }
@@ -649,8 +649,8 @@ html.lb-open { overflow: hidden; }
 
 
 .services--page { background: transparent; }
-.svc-list h3 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lilac-200); text-underline-offset: 5px; }
-.svc-list h3 a:hover { color: var(--violet); text-decoration-color: var(--violet); }
+.svc-list h2 a, .svc-list h3 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lilac-200); text-underline-offset: 5px; }
+.svc-list h2 a:hover, .svc-list h3 a:hover { color: var(--violet); text-decoration-color: var(--violet); }
 .related { background: var(--white); }
 .link-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 980px; margin: 0 auto; }
 .link-card { display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 24px; border-radius: var(--r-soft); background: var(--lilac-50); text-align: center; transition: background-color .2s var(--ease); }
@@ -841,7 +841,7 @@ html.lb-open { overflow: hidden; }
   .wall-name { font-size: 15px; }
   .wall-cat { font-size: 13px; }
 
-  .svc-list h3 { font-size: 16px; }
+  .svc-list h2, .svc-list h3 { font-size: 16px; }
   .svc-time { font-size: 19px; }
   .story { min-height: 88vh; min-height: 88svh; }
   .story-quote { font-size: 27px; }

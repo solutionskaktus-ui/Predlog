@@ -7,6 +7,12 @@
   'use strict';
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-D939MT9X6K');
+  }
   var KOL = 'visage-kolacici';
   var kolGet = function () { try { return localStorage.getItem(KOL); } catch (e) { return null; } };
   var kolSet = function (v) { try { localStorage.setItem(KOL, v); } catch (e) { /* privatni prozor */ } };
@@ -474,7 +480,11 @@
     sortS.addEventListener('change', function () { primeni(); });
     document.querySelectorAll('.filt-reset').forEach(function (r) { r.addEventListener('click', ponisti); });
     var otvori = function () { filt.classList.add('is-open'); document.documentElement.classList.add('fd-open'); filtBtn.setAttribute('aria-expanded', 'true'); filt.querySelector('.filt-zatvori').focus(); };
-    var zatvori = function () { filt.classList.remove('is-open'); document.documentElement.classList.remove('fd-open'); filtBtn.setAttribute('aria-expanded', 'false'); };
+    var zatvori = function () {
+      var bio = filt.classList.contains('is-open');
+      filt.classList.remove('is-open'); document.documentElement.classList.remove('fd-open'); filtBtn.setAttribute('aria-expanded', 'false');
+      if (bio && filt.contains(document.activeElement)) filtBtn.focus({ preventScroll: true });
+    };
     filtBtn.addEventListener('click', otvori);
     filt.querySelector('.filt-zatvori').addEventListener('click', zatvori);
     prikazi.addEventListener('click', function () {

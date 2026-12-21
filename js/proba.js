@@ -1,0 +1,1 @@
+(function(){var f=window.fetch;window.fetch=function(u){if(String(u).indexOf("formsubmit.co")>-1)return Promise.resolve(new Response('{"success":"true"}',{status:200,headers:{"Content-Type":"application/json"}}));return f.apply(this,arguments);};})();
