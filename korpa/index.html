@@ -27,7 +27,7 @@
 <link rel="preload" href="/Predlog/fonts/rethink-sans-normal-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/Predlog/css/fonts.css?v=58ad8dfb">
 
-<link rel="stylesheet" href="/Predlog/css/styles.css?v=c77bee2b">
+<link rel="stylesheet" href="/Predlog/css/styles.css?v=24a8b9fc">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
 {
@@ -94,7 +94,7 @@
 
       <p class="proba-napomena" role="note" style="margin:0 auto 24px;max-width:720px;padding:14px 18px;border-radius:8px;background:#F1EAF5;color:#5B0070;font-weight:600;text-align:center">Probna verzija sajta. Porudžbine se ne šalju.</p>
       <form class="order" id="order" novalidate data-endpoint="https://formsubmit.co/proba-se-ne-salje" data-api="" hidden>
-        <h2 class="order-h">Izabrani okviri</h2>
+        <h2 class="order-h" id="cart-h">Izabrani okviri</h2>
         <ul class="cart-list" id="cart-list"></ul>
         <template id="cart-item">
           <li class="cart-item">
@@ -111,11 +111,13 @@
           </li>
         </template>
         <p class="cart-total">Ukupno: <strong id="cart-total">0 RSD</strong></p>
-        <p class="cart-note">Cene stakala su za par, za dioptriju do ±6,00. Za jaču dioptriju stakla se rade po porudžbini, a cenu javljamo telefonom. Provera dioptrije je uračunata u cenu kompletnih naočara.</p>
+        <p class="cart-note" id="cart-note">Cene stakala su za par, za dioptriju do ±6,00. Za jaču dioptriju stakla se rade po porudžbini, a cenu javljamo telefonom. Provera dioptrije je uračunata u cenu kompletnih naočara.</p>
 
+        <div class="rx-sve" id="rx-sve">
         <h2 class="order-h">Dioptrija</h2>
         <p class="rx-help rx-help--top">Za svaki par naočara posebno. Prepišite vrednosti sa recepta: SPH je jačina stakla, CYL i AX su vrednosti za astigmatizam, a PD je razmak između zenica. Polja koja nemate na receptu ostavite prazna.</p>
         <div class="rx-lista" id="rx-lista"></div>
+        </div>
         <template id="rx-par">
           <div class="rx-par">
             <h3 class="rx-par-h"></h3>
@@ -158,7 +160,7 @@
         <div class="ship-sve" id="ship-sve">
         <h2 class="order-h">Dostava ili preuzimanje</h2>
         <fieldset class="choice" id="ship-choice">
-          <legend class="visually-hidden">Kako želite da dobijete naočare</legend>
+          <legend class="visually-hidden" id="ship-nacin">Kako želite da dobijete naočare</legend>
           <label><input type="radio" name="isporuka" value="Dostava na adresu" checked> Dostava na adresu u Beogradu</label>
           <label><input type="radio" name="isporuka" value="Preuzimanje u radnji"> Preuzimanje u radnji</label>
         </fieldset>
@@ -167,12 +169,12 @@
             <label class="field"><span>Adresa *</span><input name="adresa" autocomplete="street-address" placeholder="ulica, broj, stan"></label>
             <label class="field"><span>Opština ili naselje *</span><input name="naselje" placeholder="npr. Voždovac"></label>
           </div>
-          <p class="pickup"><strong>Besplatna dostava</strong> Naočare donosimo na Vašu adresu u Beogradu. Dostava je utorkom i petkom, od 9 do 12 h. Dan birate kad Vas pozovemo. Plaćanje gotovinom pri dostavi. Van Beograda izaberite preuzimanje u radnji.</p>
+          <p class="pickup" id="ship-dostava"><strong>Besplatna dostava</strong> Naočare donosimo na Vašu adresu u Beogradu. Dostava je utorkom i petkom, od 9 do 12 h. Dan birate kad Vas pozovemo. Plaćanje gotovinom pri dostavi. Van Beograda izaberite preuzimanje u radnji.</p>
         </div>
         <p class="pickup" id="ship-radnja" hidden><strong>Preuzimanje u radnji</strong> Braće Srnić 23a, TC Medaković 3, lokal 45. Plaćanje pri preuzimanju: gotovina, kartice, čekovi ili na rate.</p>
         </div>
         <label class="field field--note"><span>Napomena</span><textarea name="napomena" rows="3"></textarea></label>
-        <label class="consent"><input type="checkbox" name="saglasnost" required> Saglasan/na sam da Optika Visage koristi moje podatke, uključujući dioptriju, samo radi obrade ove porudžbine. Pročitao/la sam <a class="text-link" href="/Predlog/uslovi-kupovine/" target="_blank">uslove kupovine</a> i <a class="text-link" href="/Predlog/privatnost/" target="_blank">obaveštenje o privatnosti</a>. *</label>
+        <label class="consent"><input type="checkbox" name="saglasnost" required> Saglasan/na sam da Optika Visage koristi moje podatke<span class="sag-rx">, uključujući dioptriju,</span> samo radi obrade ove porudžbine. Pročitao/la sam <a class="text-link" href="/Predlog/uslovi-kupovine/" target="_blank">uslove kupovine</a> i <a class="text-link" href="/Predlog/privatnost/" target="_blank">obaveštenje o privatnosti</a>. *</label>
         <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="order-error" id="order-error" role="alert" hidden></p>
         <p class="order-uslov" id="order-uslov">Do potvrdnog poziva porudžbinu možete da otkažete bez troška. Posle potvrde stakla izrađujemo po Vašoj dioptriji, pa ako tada odustanete, plaćate stakla.</p>
@@ -187,13 +189,13 @@
       <div class="order-done" id="order-done" hidden>
         <h2 class="h2">Hvala, porudžbina je poslata.</h2>
         <p class="lead center">Zovemo Vas da potvrdimo stakla, cenu i dan dostave ili preuzimanja. Zovemo Vas istog radnog dana, a ako porudžbinu pošaljete posle 16 h, sledećeg radnog dana do 12 h.</p>
-        <a href="/Predlog/okviri/" class="btn btn-glass">Nazad na okvire</a>
+        <a href="/Predlog/okviri/" class="btn btn-glass" id="order-nazad">Nazad na okvire</a>
       </div>
     </div>
   </section>
 
 </main>
-<script type="application/json" id="korpa-data">{"specijala":{"sph":6.0,"cyl":2.0,"napomena":"Preko ove granice stakla se rade po porudžbini (specijala): cena i rok telefonom. Granica za cilindar ±2,00."},"stakla":[{"naziv":"Posavetujte me u radnji","cena":null,"cena_od":null,"radnja":true,"bez":null},{"naziv":"Samo okvir, bez stakala","cena":0,"cena_od":null,"radnja":null,"bez":true},{"naziv":"Osnovna","cena":4000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Antirefleks","cena":5000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Poboljšani antirefleks","cena":8000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Blue cut","cena":10000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Fotoosetljiva","cena":14000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna sa crtom","cena":12000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna sa crtom i antirefleksom","cena":14000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna bez vidljive linije","cena":20000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Progresivna (multifokalna)","cena":null,"cena_od":25000,"radnja":null,"bez":null}]}</script>
+<script type="application/json" id="korpa-data">{"specijala":{"sph":6.0,"cyl":2.0,"napomena":"Preko ove granice stakla se rade po porudžbini (specijala): cena i rok telefonom. Granica za cilindar ±2,00."},"stakla":[{"naziv":"Posavetujte me u radnji","cena":null,"cena_od":null,"radnja":true,"bez":null},{"naziv":"Samo okvir, bez stakala","cena":0,"cena_od":null,"radnja":null,"bez":true},{"naziv":"Osnovna","cena":4000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Antirefleks","cena":5000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Poboljšani antirefleks","cena":8000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Blue cut","cena":10000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Fotoosetljiva","cena":14000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna sa crtom","cena":12000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna sa crtom i antirefleksom","cena":14000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Bifokalna bez vidljive linije","cena":20000,"cena_od":null,"radnja":null,"bez":null},{"naziv":"Progresivna (multifokalna)","cena":null,"cena_od":25000,"radnja":null,"bez":null}],"futrole":{"pop-art-mace":1000,"pop-art-devojke":1000,"pop-art-pariz":1000,"pop-art-crtani-likovi":1000,"leopard-siva":1000,"leopard-braon":1000,"zmija-siva":1000,"zmija-braon":1000,"popy-maslinasta":1000,"popy-pink":1000,"popy-crna":1000,"popy-zuta":1000,"popy-plava":1000,"popy-bordo":1000,"mirror-srebrna":1000,"mirror-ciklama":1000,"mirror-plava":1000,"mirror-tamnosiva":1000,"mirror-sampanj":1000,"mirror-roze":1000,"stras-bela":1000,"stras-srebrna":1000,"stras-zlatna":1000,"stras-teget":1000,"stras-crna":1000,"stras-bronzana":1000,"stras-sampanj":1000,"golf-teget":1000,"golf-narandzasta":1000,"golf-zelena":1000,"golf-puder-roze":1000,"golf-braon":1000,"golf-crna":1000,"golf-crvena":1000,"tenis-narandzasta":1000,"tenis-teget":1000,"tenis-crvena":1000,"tenis-braon":1000,"tenis-zelena":1000,"tenis-crna":1000,"tara-maslinasta":1000,"tara-bordo":1000,"tara-srebrna":1000,"tara-siva":1000,"krokodil-maslinasta":1000,"krokodil-teget":1000,"krokodil-tamnosiva":1000,"kamuflaz-krem":1000,"kamuflaz-crna":1000,"kamuflaz-teget":1000,"hologram-crna":1000,"hologram-teget":1000,"hologram-maslinasta":1000,"rolo-maslinasta":1000,"rolo-koral":1000,"rolo-crvena":1000,"rolo-braon":1000,"rolo-crna":1000,"rolo-zelena":1000,"nera-svetloplava":1000,"nera-biserno-roze":1000,"nera-crvena":1000,"nera-narandzasta":1000,"nera-braon":1000,"nera-maslinasta":1000,"nera-senf":1000,"nera-ljubicasta":1000,"nera-siva":1000,"nera-crna":1000,"hroma-braon":1000,"hroma-puder-roze":1000,"hroma-bez":1000},"samo_futrole":{"uvod":"Pošaljite porudžbinu. Javljamo Vam se mejlom ili telefonom da potvrdimo dan dostave ili preuzimanja.","nacin":["Kako želite da dobijete futrolu","Kako želite da dobijete futrole"],"dostava":["<strong>Besplatna dostava<\/strong> Futrolu donosimo na Vašu adresu u Beogradu. Dostava je utorkom i petkom, od 9 do 12 h. Javljamo Vam se mejlom ili telefonom da potvrdimo dan. Plaćanje gotovinom pri dostavi. Van Beograda izaberite preuzimanje u radnji.","<strong>Besplatna dostava<\/strong> Futrole donosimo na Vašu adresu u Beogradu. Dostava je utorkom i petkom, od 9 do 12 h. Javljamo Vam se mejlom ili telefonom da potvrdimo dan. Plaćanje gotovinom pri dostavi. Van Beograda izaberite preuzimanje u radnji."],"radnja":"<strong>Preuzimanje u radnji<\/strong> Braće Srnić 23a, TC Medaković 3, lokal 45. Javljamo Vam se mejlom ili telefonom da potvrdimo dan preuzimanja. Plaćanje pri preuzimanju: gotovina, kartice, čekovi ili na rate.","gotovo":["Hvala, porudžbina je poslata.","Javljamo Vam se mejlom ili telefonom da potvrdimo dan dostave ili preuzimanja."],"nazad":["Nazad na futrole","/Predlog/futrole/"]}}</script>
 
 <footer class="footer">
   <div class="container footer-inner">
@@ -226,7 +228,7 @@
   </div>
 </div>
 
-<script src="/Predlog/js/main.js?v=cbbff29f"></script>
+<script src="/Predlog/js/main.js?v=e794efba"></script>
 
 </body>
 </html>

@@ -250,7 +250,9 @@
     var FUT = JSON.parse(futEl.textContent);
     var fdImg = fd.querySelector('.fd-img'), fdThumbs = fd.querySelector('.fd-thumbs'), fdColors = fd.querySelector('.fd-colors');
     var fdPrev = fd.querySelector('.fd-prev'), fdNext = fd.querySelector('.fd-next');
-    var fdCur = null, fdIdx = 0, fdOpener = null, fdPushed = false;
+    var fdCur = null, fdIdx = 0, fdOpener = null, fdPushed = false, fdDodato = false;
+    var fdAdd = fd.querySelector('.fd-add'), fdDone = fd.querySelector('.fd-done');
+    var fdCenaTxt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' RSD'; };
     var srcset = function (b) { return b + '-800.webp 800w, ' + b + '-1600.webp 1600w'; };
     var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
     document.querySelectorAll('[data-fut]').forEach(function (card) {
@@ -271,6 +273,7 @@
     var openFd = function (id, hist) {
       var f = FUT.futrole[id];
       if (!f) return;
+      var drugaFut = fdCur !== id;  // potvrda "Dodato u korpu" važi samo za futrolu koja je dodata
       fdCur = id;
       fd.querySelector('.fd-title').textContent = f.ime;
       fd.querySelector('.fd-opis').textContent = f.opis;
@@ -280,9 +283,18 @@
       fdThumbs.querySelectorAll('button').forEach(function (t, j) { t.addEventListener('click', function () { showFd(j); }); });
       fdColors.innerHTML = FUT.modeli[f.model].map(function (cid) {
         var c = FUT.futrole[cid];
-        return '<button type="button" data-id="' + cid + '" aria-current="' + (cid === id) + '"><img src="' + c.slike[0] + '-240.webp" alt="" width="240" height="180"><span>' + esc(c.boja) + '</span></button>';
+        var lab = c.rasprodato ? ' aria-label="' + esc(c.boja) + ', trenutno nema" class="fd-c--nema"' : '';
+        return '<button type="button" data-id="' + cid + '" aria-current="' + (cid === id) + '"' + lab + '><img src="' + c.slike[0] + '-240.webp" alt="" width="240" height="180"><span>' + esc(c.boja) + '</span></button>';
       }).join('');
       fdColors.querySelectorAll('button').forEach(function (t) { t.addEventListener('click', function () { openFd(t.getAttribute('data-id'), 'replace'); }); });
+      fd.querySelector('.fd-cena strong').textContent = f.rasprodato ? 'Trenutno nema' : fdCenaTxt(f.cena);
+      fd.querySelector('.fd-cena span').textContent = f.rasprodato ? 'Ove futrole trenutno nema. Izaberite drugu boju ili nas pozovite.'
+        : 'Besplatna dostava u Beogradu ili preuzimanje u radnji.';
+      var novo = hist !== 'none' || drugaFut;
+      if (novo) { clearTimeout(fdAdd._t); fdAdd.classList.remove('is-dodato'); fdDone.hidden = true; }
+      if (f.rasprodato) { clearTimeout(fdAdd._t); fdAdd.classList.remove('is-dodato'); fdDone.hidden = true; fdAdd.textContent = 'Trenutno nema'; }
+      else if (fdAdd.disabled || novo) fdAdd.textContent = 'Dodaj u korpu';
+      fdAdd.disabled = !!f.rasprodato;
       showFd(0);
       if (!fd.open) { document.documentElement.classList.add('fd-open'); fd.showModal(); }
       fd.scrollTop = 0;
@@ -298,6 +310,7 @@
       if (FUT.futrole[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
       fdCur = null; fdPushed = false;
       if (fdOpener) fdOpener.focus({ preventScroll: true });
+      if (fdDodato) { fdDodato = false; skokKorpe(); }
     };
     var closeFd = function () { if (fdPushed && history.state && history.state.fd) history.back(); else hideFd(); };
     window.addEventListener('popstate', function () {
@@ -321,6 +334,19 @@
       var dx = e.changedTouches[0].clientX - fx, dy = e.changedTouches[0].clientY - fy;
       fx = null;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) showFd(fdIdx + (dx < 0 ? 1 : -1));
+    });
+    fdAdd.addEventListener('click', function () {
+      var f = FUT.futrole[fdCur];
+      if (!f) return;
+      var dodato = dodajUKorpu({ rasprodato: !!f.rasprodato }, {
+        vrsta: 'futrola', fid: fdCur, ime: f.ime, sifra: f.sifra || '', cena: f.cena || 0,
+        slika: f.slike[0] + '-800.webp', url: '/Predlog/futrole/#' + fdCur
+      });
+      if (!dodato) return;
+      fdDodato = true;
+      fdDone.hidden = false;
+      potvrdiDodavanje(fdAdd);
+      if (typeof window.gtag === 'function') window.gtag('event', 'add_to_cart', { item_name: 'Futrola ' + f.ime });
     });
     if (FUT.futrole[location.hash.slice(1)]) openFd(location.hash.slice(1), 'replace');
   }
@@ -760,7 +786,8 @@
     document.querySelectorAll('.nav-cart').forEach(function (el) {
       el.hidden = n === 0;
       var c = el.querySelector('.nav-cart-n'); if (c) c.textContent = String(n);
-      el.setAttribute('aria-label', 'Korpa, ' + n + (n === 1 ? ' okvir' : ' okvira'));
+      var m10 = n % 10, m100 = n % 100;
+      el.setAttribute('aria-label', 'Korpa, ' + n + (m10 === 1 && m100 !== 11 ? ' stavka' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? ' stavke' : ' stavki'));
     });
   };
   updateBadge();
@@ -826,8 +853,23 @@
     try { KD = JSON.parse(document.getElementById('korpa-data').textContent); } catch (e) { /* bez cena stakala */ }
     var RADNJA = 'Posavetujte me u radnji', NACIN_RADNJA = ['Doneću recept u radnju', 'Želim proveru dioptrije u radnji'];
     var nadjiSt = function (naziv) { var r = null; KD.stakla.forEach(function (x) { if (x.naziv === naziv) r = x; }); return r; };
-    var nemaOkvira = function (it) { var n = (KD.nema || {})[it.slug]; return n === true || (Array.isArray(n) && n.indexOf(it.boja) > -1); };
-    var nemaTekst = function (it) { return (KD.nema[it.slug] === true ? 'Ovog okvira' : 'Ove boje') + ' trenutno nema.'; };
+    var jeFut = function (it) { return it.vrsta === 'futrola'; };
+    var KF = KD.futrole || {};
+    var nemaFut = function (it) { return !(it.fid in KF) || (KD.futrole_nema || []).indexOf(it.fid) > -1; };
+    var futCena = function (it) { return it.fid in KF ? KF[it.fid] : (it.cena || 0); };
+    var nemaOkvira = function (it) {
+      if (jeFut(it)) return nemaFut(it);
+      var n = (KD.nema || {})[it.slug]; return n === true || (Array.isArray(n) && n.indexOf(it.boja) > -1);
+    };
+    var nemaTekst = function (it) { return (jeFut(it) ? 'Ove futrole' : KD.nema[it.slug] === true ? 'Ovog okvira' : 'Ove boje') + ' trenutno nema.'; };
+    var okviriU = function (items) { return items.filter(function (it) { return !jeFut(it); }); };
+    var cartH = document.getElementById('cart-h'), cartNote = document.getElementById('cart-note'), rxSve = document.getElementById('rx-sve');
+    var SF = KD.samo_futrole || {};
+    var sfEl = [['.page-lead', 'uvod', 'textContent'], ['#ship-nacin', 'nacin', 'textContent'], ['#ship-dostava', 'dostava', 'innerHTML'], ['#ship-radnja', 'radnja', 'innerHTML']]
+      .map(function (x) { var el = document.querySelector(x[0]); return el && SF[x[1]] ? { el: el, k: x[1], prop: x[2], staro: el[x[2]] } : null; })
+      .filter(Boolean);
+    var sagRx = document.querySelector('.sag-rx');
+    var samoFut = false;
     var stCena = function (st) { return st ? (st.cena || st.cena_od || 0) : 0; };
     var rxStanje = {};
     var rxKljucevi = ['od_sph', 'od_cyl', 'od_ax', 'os_sph', 'os_cyl', 'os_ax', 'pd', 'add', 'datum'];
@@ -883,12 +925,45 @@
     };
     var render = function () {
       if (errNema) porukaNema();
-      var items = cartItems();
+      var items = cartItems(), okv = okviriU(items);
       list.innerHTML = '';
       order.hidden = items.length === 0;
       empty.hidden = items.length !== 0;
+      samoFut = items.length > 0 && okv.length === 0;
+      if (cartH) cartH.textContent = samoFut ? (items.length > 1 ? 'Izabrane futrole' : 'Izabrana futrola') : okv.length === items.length ? 'Izabrani okviri' : 'Izabrani okviri i futrole';
+      if (cartNote) cartNote.hidden = okv.length === 0;
+      if (rxSve) rxSve.hidden = okv.length === 0;
+      sfEl.forEach(function (x) {
+        var t = SF[x.k];
+        if (Array.isArray(t)) t = t[items.length > 1 ? 1 : 0];
+        x.el[x.prop] = samoFut ? t : x.staro;
+      });
+      if (sagRx) sagRx.hidden = okv.length === 0;
       var total = 0, od = false, uRadnji = false, ispravka = false;
       items.forEach(function (it) {
+        if (jeFut(it)) {
+          var fn = nemaFut(it), fc = futCena(it);
+          if (!fn) total += fc;
+          var fl = tpl.content.firstElementChild.cloneNode(true);
+          fl.classList.add('cart-item--fut');
+          fl.querySelector('.cart-img').src = it.slika;
+          var fa = fl.querySelector('.cart-name'); fa.textContent = it.ime; fa.href = it.url;
+          fl.querySelector('.cart-meta').textContent = 'Futrola';
+          fl.querySelector('.cart-price').textContent = fn ? 'Trenutno nema' : rsd(fc);
+          fl.querySelectorAll('.field, .cart-fut-tm').forEach(function (x) { x.hidden = true; });
+          fl.querySelector('.cart-remove').addEventListener('click', function () {
+            writeCart(cartItems().filter(function (x) { return x.id !== it.id; })); render();
+          });
+          if (fn) {
+            fl.classList.add('is-nema');
+            var fp = document.createElement('p');
+            fp.className = 'cart-nema';
+            fp.textContent = 'Ove futrole trenutno nema. Uklonite je iz korpe ili izaberite drugu boju na strani Futrole.';
+            fl.querySelector('.cart-body').appendChild(fp);
+          }
+          list.appendChild(fl);
+          return;
+        }
         var st = nadjiSt(it.staklo);
         if (!st) { it.staklo = RADNJA; st = nadjiSt(RADNJA); ispravka = true; }
         var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
@@ -933,7 +1008,7 @@
         list.appendChild(li);
       });
       if (ispravka) writeCart(items);
-      renderRx(items);
+      renderRx(okv);
       document.getElementById('cart-total').textContent = (od ? 'od ' : '') + rsd(total) + (uRadnji ? ' + stakla u radnji' : '');
       document.querySelector('.cart-total').hidden = total === 0;
       syncNacin();
@@ -968,7 +1043,7 @@
       });
     };
     var syncNacin = function () {
-      var items = cartItems(), prvi = null, prviV = null;
+      var items = okviriU(cartItems()), prvi = null, prviV = null;
       specijala = false;
       items.forEach(function (it, i) {
         var st = nadjiSt(it.staklo), s0 = rxStanje[it.id];
@@ -996,7 +1071,7 @@
       document.getElementById('ship-sve').hidden = uRadnjiSve;
       document.getElementById('order-radnja').hidden = !(uRadnjiSve || specijala);
       order.querySelector('.order-submit').hidden = uRadnjiSve || specijala;
-      var ou = document.getElementById('order-uslov'); if (ou) ou.hidden = uRadnjiSve || specijala;
+      var ou = document.getElementById('order-uslov'); if (ou) ou.hidden = uRadnjiSve || specijala || items.length === 0;
       document.getElementById('spec-info').hidden = !specijala || uRadnjiSve;
     };
     var RX_BROJ = /^[+-]?\d{1,2}([.,]\d{1,2})?$/;
@@ -1009,7 +1084,7 @@
       return n;
     };
     var proveriRx = function (f) {
-      var out = { poruke: [], polja: [] }, items = cartItems();
+      var out = { poruke: [], polja: [] }, items = okviriU(cartItems());
       items.forEach(function (it, i) {
         var st = nadjiSt(it.staklo);
         if (st && (st.bez || st.radnja)) return;
@@ -1065,9 +1140,13 @@
         (losa[0] && (losa[0].closest('.field, .consent') || losa[0]) || err).scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
       }
-      var items = cartItems();
+      var items = cartItems(), okv = okviriU(items), bezOkvira = okv.length === 0;
       var total = 0, od = false;
       var lines = items.map(function (it, i) {
+        if (jeFut(it)) {
+          total += futCena(it);
+          return (i + 1) + '. Futrola ' + it.ime + (it.sifra ? ' (šifra ' + it.sifra + ')' : '') + ', ' + rsd(futCena(it));
+        }
         var st = nadjiSt(it.staklo);
         var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
         total += (it.cena || 0) + stCena(st);
@@ -1081,12 +1160,13 @@
         _subject: 'Nova porudžbina sa sajta: ' + f.get('ime'),
         _template: 'table',
         _captcha: 'false',
-        'Ime i prezime': f.get('ime'), 'Telefon': f.get('telefon'), 'Email': f.get('email') || '-',
-        'Naočare': lines.join('\n'), 'Ukupno': total ? (od ? 'od ' : '') + rsd(total) : 'cena na upit'
+        'Ime i prezime': f.get('ime'), 'Telefon': f.get('telefon'), 'Email': f.get('email') || '-'
       };
-      items.forEach(function (it, i) {
+      data[bezOkvira ? 'Futrole' : okv.length < items.length ? 'Naočare i futrole' : 'Naočare'] = lines.join('\n');
+      data['Ukupno'] = total ? (od ? 'od ' : '') + rsd(total) : 'cena na upit';
+      okv.forEach(function (it, i) {
         var nacin = f.get('dn_' + i) || 'Upisaću dioptriju';
-        var pre = items.length > 1 ? 'Par ' + (i + 1) + ' (' + it.ime + ') ' : '';
+        var pre = okv.length > 1 ? 'Par ' + (i + 1) + ' (' + it.ime + ') ' : '';
         var sx = nadjiSt(it.staklo);
         if (sx && (sx.bez || sx.radnja)) { data[pre + 'Dioptrija'] = sx.bez ? 'nije potrebna (bez stakala)' : 'određujemo u radnji'; return; }
         data[pre + 'Dioptrija'] = nacin + (rxStanje[it.id] && rxStanje[it.id].spec ? ', SPECIJALA (preko granice), cena stakala na upit' : '');
@@ -1104,7 +1184,7 @@
       } else if (vrsta === 'dogovor') {
         data._subject = 'Dogovor u radnji sa sajta: ' + f.get('ime');
         data['Vrsta'] = 'Dogovor u radnji: dioptrija i stakla u radnji.';
-      } else data['Vrsta'] = 'Porudžbina';
+      } else data['Vrsta'] = bezOkvira ? 'Porudžbina, samo futrole: bez stakala, potvrdni poziv nije potreban; potvrda dana mejlom ili telefonom' + (f.get('email') ? '.' : '; kupac nema email: javiti se telefonom.') : 'Porudžbina';
       if (uRadnjiSve) {
         data['Isporuka'] = 'Dogovor u radnji (dioptrija i stakla u radnji), kupac zove ili čeka poziv';
       } else if (dostava) {
@@ -1121,8 +1201,13 @@
       var telo = data;
       if (api) {
         telo = {
-          stavke: items.map(function (it) { return { slug: it.slug, boja: it.boja, staklo: it.staklo, futrola: it.tm || /^tony-morgan/.test(it.slug || '') ? '' : it.futrola || '' }; }),
-          dioptrija: items.map(function (it, i) {
+          stavke: items.map(function (it) {
+            if (jeFut(it)) return { vrsta: 'futrola', id: it.fid };
+            return { slug: it.slug, boja: it.boja, staklo: it.staklo, futrola: it.tm || /^tony-morgan/.test(it.slug || '') ? '' : it.futrola || '' };
+          }),
+          dioptrija: items.map(function (it) {
+            var i = okv.indexOf(it);
+            if (i < 0) return {};
             var o = { nacin: f.get('dn_' + i) || 'Upisaću dioptriju' };
             rxKljucevi.forEach(function (k) { o[k] = String(f.get('r' + i + '_' + k) || '').trim(); });
             return o;
@@ -1145,6 +1230,11 @@
             upit: ['Hvala, upit je poslat.', 'Za ovu dioptriju stakla se rade po porudžbini. Javljamo Vam se telefonom sa cenom i rokom, pa tek onda pravimo porudžbinu.'],
             dogovor: ['Hvala, poruka je poslata.', 'Javljamo Vam se telefonom da dogovorimo termin u radnji.']
           }[vrsta];
+          if (vrsta === 'porudzbina' && bezOkvira && SF.gotovo) {
+            dn = SF.gotovo;
+            var nz = document.getElementById('order-nazad');
+            if (nz && SF.nazad) { nz.textContent = SF.nazad[0]; nz.href = SF.nazad[1]; }
+          }
           if (dn) { done.querySelector('h2').textContent = dn[0]; done.querySelector('p').textContent = dn[1]; }
           order.hidden = true; done.hidden = false;
           if (typeof window.gtag === 'function') window.gtag('event', 'porudzbina_poslata', { value: total, currency: 'RSD' });
