@@ -376,10 +376,6 @@ p { color: var(--ink-soft); }
   .js .nh ~ .cover { margin-top: 0; box-shadow: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 760px) {
-  .js .nh { position: sticky; top: 0; }
-}
-
 
 .section { padding: clamp(72px, 10vw, 128px) 0; }
 

@@ -92,38 +92,11 @@
     } catch (e) {}
 
     var nhCover = document.querySelector('.nh ~ .cover');
-    var nhNext = nhCover && nhCover.firstElementChild;
     var nhDalje = document.getElementById('pocetna-dalje');
     if (nhDalje) nhDalje.addEventListener('click', function () {
       if (!nhCover) return;
       window.scrollTo({ top: nhCover.offsetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
-
-    if (!reduceMotion && nhNext) {
-      var nhClamp = function (x, lo, hi) { return Math.min(hi, Math.max(lo, x)); };
-      var nhTicking = false;
-      var nhVeliki = window.matchMedia('(min-width: 760px)');
-      var nhUpdate = function () {
-        nhTicking = false;
-        if (!nhVeliki.matches) {
-          nh.style.filter = nh.style.transform = nh.style.opacity = nh.style.visibility = '';
-          nhNext.style.filter = nhNext.style.opacity = '';
-          return;
-        }
-        var k = nhClamp(window.scrollY / window.innerHeight, 0, 1);
-        var blur = k * 14, op = nhClamp(1 - k * 1.45, 0, 1);
-        nh.style.filter = blur > .2 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
-        nh.style.transform = k > 0 ? 'scale(' + (1 - k * .05).toFixed(4) + ')' : '';
-        nh.style.opacity = op.toFixed(3);
-        nh.style.visibility = op <= 0 ? 'hidden' : '';
-        var g = (1 - nhClamp(k * 1.25, 0, 1)) * 14;
-        nhNext.style.filter = g > .2 ? 'blur(' + g.toFixed(1) + 'px)' : '';
-        nhNext.style.opacity = nhClamp(.15 + k * 1.3, 0, 1).toFixed(3);
-      };
-      window.addEventListener('scroll', function () { if (!nhTicking) { nhTicking = true; requestAnimationFrame(nhUpdate); } }, { passive: true });
-      window.addEventListener('resize', nhUpdate);
-      nhUpdate();
-    }
   }
   var ka = document.getElementById('klip-anim');
   if (ka && !reduceMotion) {
