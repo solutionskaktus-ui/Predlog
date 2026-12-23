@@ -1152,8 +1152,6 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 .nh-hl-wrap { position: relative; display: inline-block; }
 .nh--a .nh-hl { position: relative; z-index: 1; margin: 0; max-width: 6.7em; font-size: clamp(2.375rem, 11.4vw, 3rem); font-weight: 800; line-height: .98;
   letter-spacing: -.025em; text-transform: uppercase; color: var(--ink); white-space: normal; text-wrap: balance; }
-.nh-izrez { position: absolute; z-index: 2; left: 50%; top: 50%; width: 300%; max-width: none; height: auto; pointer-events: none;
-  transform: translate(-23.5%, -49.2%) rotate(-9deg); transform-origin: 23.5% 49.2%; will-change: transform, opacity; }
 .nh-trake { position: relative; z-index: 3; width: 100%; max-width: 440px; display: grid; gap: 4px; margin-top: clamp(14px, 3svh, 32px); }
 
 .nh-tr { display: grid; }

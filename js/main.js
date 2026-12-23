@@ -98,7 +98,6 @@
       if (!nhCover) return;
       window.scrollTo({ top: nhCover.offsetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
-    var nhIzrez = nh.querySelector('.nh-izrez');
 
     if (!reduceMotion && nhNext) {
       var nhClamp = function (x, lo, hi) { return Math.min(hi, Math.max(lo, x)); };
@@ -109,7 +108,6 @@
         if (!nhVeliki.matches) {
           nh.style.filter = nh.style.transform = nh.style.opacity = nh.style.visibility = '';
           nhNext.style.filter = nhNext.style.opacity = '';
-          if (nhIzrez) nhIzrez.style.transform = nhIzrez.style.opacity = '';
           return;
         }
         var k = nhClamp(window.scrollY / window.innerHeight, 0, 1);
@@ -121,11 +119,6 @@
         var g = (1 - nhClamp(k * 1.25, 0, 1)) * 14;
         nhNext.style.filter = g > .2 ? 'blur(' + g.toFixed(1) + 'px)' : '';
         nhNext.style.opacity = nhClamp(.15 + k * 1.3, 0, 1).toFixed(3);
-        if (nhIzrez) {
-          var q = nhClamp(k * 2.2, 0, 1);
-          nhIzrez.style.transform = q > 0 ? 'translate(calc(-23.5% + ' + (q * 70).toFixed(1) + 'vw), -49.2%) rotate(' + (-9 + q * 14).toFixed(2) + 'deg)' : '';
-          nhIzrez.style.opacity = (1 - q).toFixed(3);
-        }
       };
       window.addEventListener('scroll', function () { if (!nhTicking) { nhTicking = true; requestAnimationFrame(nhUpdate); } }, { passive: true });
       window.addEventListener('resize', nhUpdate);
@@ -814,8 +807,12 @@
     if (!okvir.boje) return true;
     return okvir.boje.some(function (b) { return b.boja === boja && !b.rasprodato; });
   }
+  var POTVRDA_MS = 1500, zadnjaStavka = '', zadnjeVreme = 0;
   function dodajUKorpu(okvir, stavka) {
     if (!imaNaStanju(okvir, stavka.boja)) return false;
+    var ista = JSON.stringify(stavka), sada = Date.now();
+    if (ista === zadnjaStavka && Math.abs(sada - zadnjeVreme) < POTVRDA_MS) return false;
+    zadnjaStavka = ista; zadnjeVreme = sada;
     stavka.id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     writeCart(cartItems().concat([stavka]));
     return true;
@@ -824,7 +821,7 @@
     btn.classList.add('is-dodato');
     btn.textContent = 'Dodato u korpu';
     clearTimeout(btn._t);
-    btn._t = setTimeout(function () { btn.classList.remove('is-dodato'); btn.textContent = 'Dodaj još jedan'; }, 1500);
+    btn._t = setTimeout(function () { btn.classList.remove('is-dodato'); btn.textContent = 'Dodaj još jedan'; }, POTVRDA_MS);
     skokKorpe();
   };
   var skokKorpe = function () {
@@ -1133,6 +1130,13 @@
     order.querySelectorAll('input[name="isporuka"]').forEach(function (r) { r.addEventListener('change', syncShip); });
     syncShip();
     render();
+    var osveziKorpu = function () {
+      if (!done.hidden) { if (!cartItems().length) return; done.hidden = true; }
+      render();
+      syncShip();
+    };
+    window.addEventListener('pageshow', function (e) { if (e.persisted) osveziKorpu(); else { syncNacin(); syncShip(); } });
+    window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) osveziKorpu(); });
 
     order.addEventListener('submit', function (e) {
       e.preventDefault();
