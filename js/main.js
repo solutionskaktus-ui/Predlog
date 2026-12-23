@@ -483,6 +483,8 @@
       if (opAi) opAi.hidden = !osoba;
       opImg.alt = OK.ime + ', ' + b.boja.toLowerCase() + ', ' + b.pogledi[opIdx];
       opThumbs.querySelectorAll('button').forEach(function (t, j) { t.setAttribute('aria-current', j === opIdx ? 'true' : 'false'); });
+      var opT = opThumbs.children[opIdx];
+      if (opT && opThumbs.scrollHeight > opThumbs.clientHeight) opThumbs.scrollTop = opT.offsetTop - opThumbs.offsetTop - (opThumbs.clientHeight - opT.offsetHeight) / 2;
       if (opBroj) opBroj.textContent = (opIdx + 1) + ' / ' + n;
       if (opTacke) opTacke.querySelectorAll('i').forEach(function (t, j) { t.className = j === opIdx ? 'on' : ''; });
       if (n > 1) { [opIdx + 1, opIdx - 1].forEach(function (k) { var im = new Image(); im.src = b.slike[(k + n) % n] + '-1200.webp'; }); }

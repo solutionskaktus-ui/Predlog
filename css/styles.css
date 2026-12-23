@@ -1124,7 +1124,8 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 @media (min-width: 900px) {
   .op { padding-top: 28px; }
   .op-in { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(360px, 440px); gap: 28px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 0 48px; }
-  .op-th { display: grid; gap: 8px; position: sticky; top: calc(var(--nav-h) + 16px); }
+  .op-th { display: grid; align-content: start; gap: 8px; position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100vh - var(--nav-h) - 32px); overflow-y: auto; scrollbar-width: none; }
+  .op-th::-webkit-scrollbar { display: none; }
   .op-th button { aspect-ratio: 4 / 3; padding: 0; background: #F0F0F0; opacity: .55; cursor: pointer; transition: opacity .2s var(--ease); }
   .op-th button:hover { opacity: .85; }
   .op-th button[aria-current="true"] { opacity: 1; box-shadow: inset 3px 0 0 var(--violet); }
