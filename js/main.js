@@ -487,9 +487,6 @@
       var s = b.slike[opIdx];
       opImg.srcset = s + '-800.webp 800w, ' + s + '-1200.webp 1200w';
       opImg.src = s + '-1200.webp';
-      var osoba = /-osoba$/.test(s), opAi = op.querySelector('.op-ai');
-      opImg.classList.toggle('op-img--osoba', osoba);
-      if (opAi) opAi.hidden = !osoba;
       opImg.alt = OK.ime + ', ' + b.boja.toLowerCase() + ', ' + b.pogledi[opIdx];
       opThumbs.querySelectorAll('button').forEach(function (t, j) { t.setAttribute('aria-current', j === opIdx ? 'true' : 'false'); });
       var opT = opThumbs.children[opIdx];
