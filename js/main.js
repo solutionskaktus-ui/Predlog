@@ -198,6 +198,15 @@
         lb.showModal();
       });
     });
+    document.querySelectorAll('[data-lb-otvori]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        group = Array.prototype.slice.call(document.querySelectorAll('[data-lb="' + b.getAttribute('data-lb-otvori') + '"]'));
+        opener = b;
+        show(0);
+        document.documentElement.classList.add('lb-open');
+        lb.showModal();
+      });
+    });
     lbPrev.addEventListener('click', function () { show(idx - 1); });
     lbNext.addEventListener('click', function () { show(idx + 1); });
     var cleanup = function () {

@@ -407,7 +407,7 @@ p { color: var(--ink-soft); }
 .wall-img--studio .wall-alt { position: absolute; inset: 0; opacity: 0; transition: opacity .35s var(--ease), transform .45s var(--ease); }
 .wall-item a:hover .wall-img--studio img { transform: translateY(-3%); }
 .wall-item a:hover .wall-img--studio .wall-alt { opacity: 1; }
-.wall .lead { margin: -24px auto 40px; max-width: 34ch; }
+.wall .lead { margin: -24px auto 40px; max-width: 34ch; text-wrap: balance; }
 .wall-img img {
   object-fit: contain;
   transform: scale(1.18) translateY(0);
@@ -669,9 +669,19 @@ html.lb-open { overflow: hidden; }
 .about-lead { font-size: clamp(19px, 2vw, 22px); color: var(--ink); margin-bottom: 18px; line-height: 1.5; }
 .about-inner p { margin-bottom: 14px; }
 .photos { background: var(--white); }
-.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.photo { aspect-ratio: 4 / 3; border-radius: var(--r-soft); overflow: hidden; background: var(--lilac-100); }
-.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photos .lead { margin: -24px auto 32px; max-width: 34ch; text-wrap: balance; }
+.rg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rg-f { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--lilac-100); cursor: zoom-in; }
+.rg-f[hidden] { display: none; }
+.rg-f:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+.rg-f img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transition: transform .45s var(--ease); }
+.rg-f:first-child img { object-position: 100% 50%; }
+.rg-f:hover img { transform: scale(1.03); }
+.rg-f:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+@media (min-width: 760px) {
+  .rg { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .rg-f:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+}
 
 
 .visit--page { padding-top: clamp(24px, 4vw, 48px); }
@@ -705,13 +715,11 @@ html.lb-open { overflow: hidden; }
 @media (max-width: 900px) {
   .model-grid { grid-template-columns: 1fr; }
   .link-cards { grid-template-columns: 1fr; }
-  .photo-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
   .thumbs { grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .specs div { grid-template-columns: 100px 1fr; }
   .model-actions .btn, .cta-actions .btn { flex: 1 1 100%; }
-  .photo-grid { grid-template-columns: 1fr; }
   .faq-item p { padding-right: 0; }
   .faq-item summary { font-size: 16px; padding: 18px 0; }
 }
