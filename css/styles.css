@@ -450,7 +450,7 @@ p { color: var(--ink-soft); }
 .story { position: relative; display: flex; align-items: flex-end; min-height: 92vh; min-height: 92svh; overflow: hidden; background: var(--lilac-50); }
 .story-photo, .story-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story-photo img { object-fit: cover; object-position: 46% 26%; }
-.story-ai { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 9px; border-radius: 6px; background: rgba(255, 255, 255, .84); color: var(--ink-soft); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.story-ai { position: absolute; z-index: 2; left: 12px; top: 12px; color: #fff; text-shadow: 0 0 5px rgba(36,16,44,.6), 0 1px 2px rgba(36,16,44,.45); font-size: 12px; font-weight: 500; line-height: 1.3; }
 .story::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(250, 247, 251, 0) 28%, rgba(250, 247, 251, .9) 68%, var(--lilac-50) 100%); }
 .story-text { position: relative; z-index: 1; text-align: center; padding-top: 48px; padding-bottom: clamp(48px, 8vh, 96px); }
 .story-quote {
@@ -1064,7 +1064,7 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 .op-broj { position: absolute; top: 12px; right: 14px; font-family: var(--font-num); font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .op-broj[hidden] { display: none; }
 .op-img--osoba { object-fit: cover; }
-.op-ai { position: absolute; left: 14px; top: 12px; padding: 4px 9px; border-radius: 6px; background: rgba(255,255,255,.72); color: var(--ink-soft); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.op-ai { position: absolute; left: 14px; top: 12px; color: #fff; text-shadow: 0 0 5px rgba(36,16,44,.6), 0 1px 2px rgba(36,16,44,.45); font-size: 12px; font-weight: 500; line-height: 1.3; }
 .op-ai[hidden] { display: none; }
 .op-tacke { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 6px; }
 .op-tacke i { width: 7px; height: 7px; border-radius: 4px; background: #C9BFCC; transition: width .25s var(--ease), background-color .25s var(--ease); }
@@ -1371,7 +1371,7 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 .lp { position: relative; overflow: hidden; background: #fff; color: var(--ink); }
 .lp-f { position: absolute; -webkit-mask-composite: source-in; mask-composite: intersect; }
 .lp-f img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lp-ai { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 4px 9px; border-radius: 6px; background: rgba(255,255,255,.72); color: var(--ink-soft); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.lp-ai { position: absolute; z-index: 2; left: 14px; top: 14px; color: #fff; text-shadow: 0 0 5px rgba(36,16,44,.6), 0 1px 2px rgba(36,16,44,.45); font-size: 12px; font-weight: 500; line-height: 1.3; }
 .lp-i { position: relative; text-align: center; }
 .lp-o { display: block; mix-blend-mode: multiply; height: auto; }
 .lp-n { font-weight: 800; letter-spacing: -.025em; line-height: 1.08; }
@@ -1383,7 +1383,7 @@ a:focus-visible .fokus, button:focus-visible .fokus { animation: fokus .38s var(
 @media (max-width: 639px) {
   .lp { padding: 103.5vw 20px 28px; }
   .lp .lp-f { inset: 0 0 auto; height: 121.6vw; -webkit-mask-image: linear-gradient(#000 56%, transparent 94%); mask-image: linear-gradient(#000 56%, transparent 94%); }
-  .lp .lp-f img { width: 124%; max-width: none; margin-left: -20%; object-position: 50% 0; }
+  .lp .lp-f img { width: 124%; max-width: none; margin-left: -9%; object-position: 50% 0; }
   .lp .lp-o { width: 300px; margin: 0 auto; }
   .lp .lp-n { font-size: 1.625rem; margin-top: 8px; } .lp .lp-b { margin-top: 4px; } .lp .lp-c { font-size: 2.25rem; margin-top: 12px; } .lp .lp-v { width: 100%; margin-top: 20px; }
 }
