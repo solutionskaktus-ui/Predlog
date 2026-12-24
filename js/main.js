@@ -232,6 +232,15 @@
       if (group.length > 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
     });
   }
+  var rokPoziva = function (d) {
+    var u = {};
+    try {
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d || new Date()).forEach(function (x) { u[x.type] = x.value; });
+    } catch (e) { /* stari pregledač: ostaje rok od 24 h */ }
+    return u.weekday === 'Sun' || (u.weekday === 'Sat' && +u.hour >= 14) ? 'u ponedeljak' : 'u roku od 24 h';
+  };
+  document.querySelectorAll('.rok-poziva').forEach(function (e) { e.textContent = rokPoziva(); });
   var fd = document.getElementById('fd');
   var futEl = document.getElementById('fut-data');
   if (fd && futEl && typeof fd.showModal === 'function') {
@@ -953,7 +962,7 @@
         var polja = el.querySelector('.rx');
         var sx = nadjiSt(it.staklo), info = el.querySelector('.rx-info');
         if (nemaOkvira(it) || (sx && (sx.bez || sx.savet))) {
-          info.textContent = nemaOkvira(it) ? nemaTekst(it) + ' Uklonite okvir iz korpe.' : sx.bez ? 'Bez stakala, dioptrija nije potrebna.' : 'Stakla i dioptriju dogovaramo telefonom, zovemo Vas u roku od 24 h.';
+          info.textContent = nemaOkvira(it) ? nemaTekst(it) + ' Uklonite okvir iz korpe.' : sx.bez ? 'Bez stakala, dioptrija nije potrebna.' : 'Stakla i dioptriju dogovaramo telefonom, zovemo Vas ' + rokPoziva() + '.';
           info.hidden = false;
           el.querySelector('.choice').hidden = true;
           polja.hidden = true;
@@ -1262,8 +1271,8 @@
       });
       var vrsta = poziv ? 'poziv' : specijala && !uRadnjiSve ? 'upit' : uRadnjiSve ? 'dogovor' : 'porudzbina';
       if (vrsta === 'poziv') {
-        data._subject = 'POZVATI u roku od 24 h, savet za stakla: ' + f.get('ime');
-        data['Vrsta'] = 'Savet telefonom: pozvati kupca u roku od 24 h da se izaberu stakla.';
+        data._subject = 'POZVATI ' + rokPoziva() + ', savet za stakla: ' + f.get('ime');
+        data['Vrsta'] = 'Savet telefonom: pozvati kupca ' + rokPoziva() + ' da se izaberu stakla.';
       } else if (vrsta === 'upit') {
         data._subject = 'UPIT za specijalu sa sajta: ' + f.get('ime');
         data['Vrsta'] = 'UPIT, nije porudžbina: dioptrija preko granice (specijala). Pozvati kupca za cenu i rok.';
@@ -1315,7 +1324,7 @@
           writeCart([]);
           try { localStorage.removeItem(PKEY); } catch (e) { /* nije bitno */ }
           var dn = {
-            poziv: ['Hvala, zahtev je poslat.', 'Zovemo Vas u roku od 24 h da zajedno izaberemo stakla i dogovorimo dostavu.'],
+            poziv: ['Hvala, zahtev je poslat.', 'Zovemo Vas ' + rokPoziva() + ' da zajedno izaberemo stakla i dogovorimo dostavu.'],
             upit: ['Hvala, upit je poslat.', 'Za ovu dioptriju stakla se rade po porudžbini. Javljamo Vam se telefonom sa cenom i rokom, pa tek onda pravimo porudžbinu.'],
             dogovor: ['Hvala, poruka je poslata.', 'Javljamo Vam se telefonom da dogovorimo termin u radnji.']
           }[vrsta];
