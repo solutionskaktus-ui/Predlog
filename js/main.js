@@ -579,7 +579,7 @@
       var b = OK.boje[opBoja], c = b.cena || OK.cena, st = null;
       OK.stakla.forEach(function (x) { if (x.naziv === inp.value) st = x; });
       if (!c || !st) { el.innerHTML = ''; return; }
-      if (st.radnja) { el.innerHTML = 'Okvir <b>' + tacke(c) + ' RSD</b>, stakla biramo u radnji.'; return; }
+      if (st.savet) { el.innerHTML = 'Okvir <b>' + tacke(c) + ' RSD</b>, stakla biramo telefonom.'; return; }
       if (st.bez) { el.innerHTML = 'Ukupno: <b>' + tacke(c) + ' RSD</b>, samo okvir.'; return; }
       var sc = st.cena || st.cena_od;
       el.innerHTML = 'Ukupno' + (st.cena_od ? ' od' : '') + ': <b>' + tacke(c + sc) + ' RSD</b> <span>(okvir ' + tacke(c) + ' + stakla ' + (st.cena_od ? 'od ' : '') + tacke(sc) + ')</span>';
@@ -653,8 +653,7 @@
         op.querySelectorAll('.op-fu').forEach(function (t) { t.setAttribute('aria-checked', t.getAttribute('data-i') === String(i) ? 'true' : 'false'); });
         var f = FU[i];
         opFut.value = f ? f.ime : '';
-        var fi = op.querySelector('.op-fut-ime');
-        fi.textContent = f ? f.ime : fi.getAttribute('data-bez');
+        if (f) op.querySelector('.op-fut-ime').textContent = f.ime;
         fuPr.hidden = !f;
         opUkupno();
         if (!f) return;
@@ -702,7 +701,7 @@
     var mdFut = md.querySelector('.md-futrola'), mdAdd = md.querySelector('.md-add'), mdDone = md.querySelector('.md-done');
     var mdCur = null, mdBoja = 0, mdIdx = 0, mdOpener = null, mdPushed = false;
     var mEsc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
-    mdFut.innerHTML = '<option value="">Bez futrole</option>' + MOD.futrole.map(function (f) { return '<option>' + mEsc(f) + '</option>'; }).join('');
+    mdFut.innerHTML = MOD.futrole.map(function (f) { return '<option>' + mEsc(f) + '</option>'; }).join('');
 
     document.querySelectorAll('[data-model]').forEach(function (card) {
       card.addEventListener('click', function (e) { e.preventDefault(); mdOpener = card; openMd(card.getAttribute('data-model'), 0, 'push'); });
@@ -913,7 +912,7 @@
     var rxLista = document.getElementById('rx-lista'), rxTpl = document.getElementById('rx-par');
     var KD = { stakla: [] };
     try { KD = JSON.parse(document.getElementById('korpa-data').textContent); } catch (e) { /* bez cena stakala */ }
-    var RADNJA = 'Posavetujte me u radnji', NACIN_RADNJA = ['Doneću recept u radnju', 'Želim proveru dioptrije u radnji'];
+    var SAVET = 'Posavetujte me telefonom', NACIN_RADNJA = ['Doneću recept u radnju', 'Želim proveru dioptrije u radnji'];
     var nadjiSt = function (naziv) { var r = null; KD.stakla.forEach(function (x) { if (x.naziv === naziv) r = x; }); return r; };
     var jeFut = function (it) { return it.vrsta === 'futrola'; };
     var KF = KD.futrole || {};
@@ -953,8 +952,8 @@
         el.querySelector('.rx-ista').hidden = i === 0;
         var polja = el.querySelector('.rx');
         var sx = nadjiSt(it.staklo), info = el.querySelector('.rx-info');
-        if (nemaOkvira(it) || (sx && (sx.bez || sx.radnja))) {
-          info.textContent = nemaOkvira(it) ? nemaTekst(it) + ' Uklonite okvir iz korpe.' : sx.bez ? 'Bez stakala, dioptrija nije potrebna.' : 'Stakla biramo u radnji, pa tamo određujemo i dioptriju: prepisujemo je sa recepta ili je proveravamo kod nas.';
+        if (nemaOkvira(it) || (sx && (sx.bez || sx.savet))) {
+          info.textContent = nemaOkvira(it) ? nemaTekst(it) + ' Uklonite okvir iz korpe.' : sx.bez ? 'Bez stakala, dioptrija nije potrebna.' : 'Stakla i dioptriju dogovaramo telefonom, zovemo Vas u roku od 24 h.';
           info.hidden = false;
           el.querySelector('.choice').hidden = true;
           polja.hidden = true;
@@ -994,14 +993,14 @@
       samoFut = items.length > 0 && okv.length === 0;
       if (cartH) cartH.textContent = samoFut ? (items.length > 1 ? 'Izabrane futrole' : 'Izabrana futrola') : okv.length === items.length ? 'Izabrani okviri' : 'Izabrani okviri i futrole';
       if (cartNote) cartNote.hidden = okv.length === 0;
-      if (rxSve) rxSve.hidden = okv.length === 0;
+      if (rxSve) rxSve.hidden = okv.every(function (it) { var s = nadjiSt(it.staklo); return !nemaOkvira(it) && (!s || s.savet); });  // savet telefonom: dioptrija ide u pozivu
       sfEl.forEach(function (x) {
         var t = SF[x.k];
         if (Array.isArray(t)) t = t[items.length > 1 ? 1 : 0];
         x.el[x.prop] = samoFut ? t : x.staro;
       });
       if (sagRx) sagRx.hidden = okv.length === 0;
-      var total = 0, od = false, uRadnji = false, ispravka = false;
+      var total = 0, od = false, savetSt = false, ispravka = false;
       items.forEach(function (it) {
         if (jeFut(it)) {
           var fn = nemaFut(it), fc = futCena(it);
@@ -1028,7 +1027,7 @@
           return;
         }
         var st = nadjiSt(it.staklo);
-        if (!st) { it.staklo = RADNJA; st = nadjiSt(RADNJA); ispravka = true; }
+        if (!st) { it.staklo = SAVET; st = nadjiSt(SAVET); ispravka = true; }
         var sbo = st && st.boje || [], sb = sbo.indexOf(it.stBoja) > -1 ? it.stBoja : sbo[0] || '';
         if ((it.stBoja || '') !== sb) { it.stBoja = sb; ispravka = true; }
         var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
@@ -1037,15 +1036,15 @@
         if (!nema) {
           total += (it.cena || 0) + stCena(st);
           if (st && st.cena_od) od = true;
-          if (st && st.radnja) uRadnji = true;
+          if (st && st.savet) savetSt = true;
         }
         var li = tpl.content.firstElementChild.cloneNode(true);
         li.querySelector('.cart-img').src = it.slika;
         var a = li.querySelector('.cart-name'); a.textContent = it.ime; a.href = it.url;
         li.querySelector('.cart-meta').textContent = it.boja || '';
-        var stk = !st || st.radnja ? null : stCena(st), odSt = st && st.cena_od ? 'od ' : '', br = function (n) { return rsd(n).replace(' RSD', ''); };
+        var stk = !st || st.savet ? null : stCena(st), odSt = st && st.cena_od ? 'od ' : '', br = function (n) { return rsd(n).replace(' RSD', ''); };
         cartCena(li, it.cena ? odSt + rsd(it.cena + (stk || 0)) : 'Na upit');
-        li.querySelector('.cart-od').textContent = stk === null ? 'okvir, a stakla birate u radnji'
+        li.querySelector('.cart-od').textContent = stk === null ? 'okvir, a stakla biramo telefonom'
           : st.bez ? 'okvir, bez stakala'
           : 'okvir ' + (it.cena ? br(it.cena) : 'na upit') + ', stakla ' + odSt + br(stk);
         var promeni = function (k, v) { var all = cartItems(); all.forEach(function (x) { if (x.id === it.id) x[k] = v; }); writeCart(all); render(); };
@@ -1061,6 +1060,7 @@
         if (ftm) ftm.hidden = !tmOkvir;
         if (fw) {
           fw.hidden = tmOkvir;
+          if (!tmOkvir && !it.futrola && fs.options.length) { it.futrola = fs.options[0].value; ispravka = true; }
           if (it.futrola && ![].some.call(fs.options, function (o) { return o.value === it.futrola; })) fs.insertAdjacentHTML('beforeend', '<option></option>'), fs.lastChild.textContent = it.futrola;
           fs.value = it.futrola || '';
           fs.addEventListener('change', function () { promeni('futrola', fs.value); });
@@ -1083,7 +1083,7 @@
       });
       if (ispravka) writeCart(items);
       renderRx(okv);
-      document.getElementById('cart-total').textContent = (od ? 'od ' : '') + rsd(total) + (uRadnji ? ' + stakla u radnji' : '');
+      document.getElementById('cart-total').textContent = (od ? 'od ' : '') + rsd(total) + (savetSt ? ' + stakla' : '');
       document.querySelector('.cart-total').hidden = total === 0;
       syncNacin();
     };
@@ -1108,7 +1108,7 @@
       if (e.target.classList.contains('is-greska')) { e.target.classList.remove('is-greska'); e.target.removeAttribute('aria-invalid'); }
     });
     var tresi = function (el) { el.classList.remove('is-tresi'); void el.offsetWidth; el.classList.add('is-tresi'); };
-    var uRadnjiSve = false, specijala = false;
+    var uRadnjiSve = false, specijala = false, poziv = false;
     var broj = function (t) { var n = parseFloat(String(t || '').replace(',', '.').replace(/\s/g, '')); return isNaN(n) ? 0 : n; };
     var jeSpec = function (v) {
       var g = KD.specijala || {};
@@ -1121,7 +1121,7 @@
       specijala = false;
       items.forEach(function (it, i) {
         var st = nadjiSt(it.staklo), s0 = rxStanje[it.id];
-        if (!s0 || nemaOkvira(it) || (st && (st.bez || st.radnja))) return;
+        if (!s0 || nemaOkvira(it) || (st && (st.bez || st.savet))) return;
         var c = order.querySelector('input[name="dn_' + i + '"]:checked'), n = c ? c.value : s0.nacin;
         if (prviV === null) prviV = s0.v;
         var v = n === 'Ista kao za par 1' ? prviV : s0.v;
@@ -1131,22 +1131,24 @@
         if (p) p.hidden = !sp || n !== 'Upisaću dioptriju';
         if (sp) specijala = true;
       });
-      uRadnjiSve = items.some(function (it, i) {
+      poziv = items.some(function (it) { var st = nadjiSt(it.staklo); return !nemaOkvira(it) && !!st && !!st.savet; });
+      uRadnjiSve = !poziv && items.some(function (it, i) {
         if (nemaOkvira(it)) return false;
         var st = nadjiSt(it.staklo);
-        if (st && st.radnja) return true;
-        if (st && st.bez) return false;
+        if (st && (st.savet || st.bez)) return false;
         var c = order.querySelector('input[name="dn_' + i + '"]:checked'), n = c ? c.value : 'Upisaću dioptriju';
         if (prvi === null) prvi = n;
         if (n === 'Ista kao za par 1') n = prvi;
         return NACIN_RADNJA.indexOf(n) > -1;
       });
       document.getElementById('dogovor').hidden = !uRadnjiSve;
-      document.getElementById('ship-sve').hidden = uRadnjiSve;
-      document.getElementById('order-radnja').hidden = !(uRadnjiSve || specijala);
-      order.querySelector('.order-submit').hidden = uRadnjiSve || specijala;
-      var ou = document.getElementById('order-uslov'); if (ou) ou.hidden = uRadnjiSve || specijala || items.length === 0;
-      document.getElementById('spec-info').hidden = !specijala || uRadnjiSve;
+      document.getElementById('poziv').hidden = !poziv;
+      document.getElementById('ship-sve').hidden = uRadnjiSve || poziv;
+      document.getElementById('order-radnja').hidden = poziv || !(uRadnjiSve || specijala);
+      order.querySelector('.order-submit').hidden = !poziv && (uRadnjiSve || specijala);
+      order.querySelector('.order-submit').textContent = poziv ? 'Zatražite poziv' : 'Pošaljite porudžbinu';
+      var ou = document.getElementById('order-uslov'); if (ou) ou.hidden = poziv || uRadnjiSve || specijala || items.length === 0;
+      document.getElementById('spec-info').hidden = !specijala || uRadnjiSve || poziv;
     };
     var RX_BROJ = /^[+-]?\d{1,2}([.,]\d{1,2})?$/;
     var rxBroj = function (t, max) {
@@ -1161,7 +1163,7 @@
       var out = { poruke: [], polja: [] }, items = okviriU(cartItems());
       items.forEach(function (it, i) {
         var st = nadjiSt(it.staklo);
-        if (st && (st.bez || st.radnja)) return;
+        if (st && (st.bez || st.savet)) return;
         if ((f.get('dn_' + i) || 'Upisaću dioptriju') !== 'Upisaću dioptriju') return;
         var par = items.length > 1 ? ' (par ' + (i + 1) + ')' : '';
         var g = function (k) { return order.elements['r' + i + '_' + k]; };
@@ -1182,7 +1184,7 @@
     var shipAdresa = document.getElementById('ship-adresa');
     var shipRadnja = document.getElementById('ship-radnja');
     var isDostava = function () {
-      if (uRadnjiSve) return false;
+      if (uRadnjiSve || poziv) return false;
       var c = order.querySelector('input[name="isporuka"]:checked');
       return !c || c.value === 'Dostava na adresu';
     };
@@ -1232,7 +1234,7 @@
         var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
         total += (it.cena || 0) + stCena(st);
         if (st && st.cena_od) od = true;
-        var sc = !st || st.radnja ? 'bira se u radnji' : st.bez ? '0' : (st.cena_od ? 'od ' : '') + rsd(stCena(st));
+        var sc = !st || st.savet ? 'bira se telefonom' : st.bez ? '0' : (st.cena_od ? 'od ' : '') + rsd(stCena(st));
         return (i + 1) + '. ' + it.ime + (it.boja ? ', ' + it.boja : '') + (it.sifra ? ' (šifra ' + it.sifra + ')' : '') +
           ', okvir ' + (it.cena ? rsd(it.cena) : 'cena na upit') + ', stakla: ' + it.staklo + (it.stBoja ? ', boja ' + it.stBoja : '') + ' (' + sc + ')' + (tmOkvir ? ', futrola: Tony Morgan (uz okvir)' : it.futrola ? ', futrola: ' + it.futrola : '');
       });
@@ -1249,7 +1251,7 @@
         var nacin = f.get('dn_' + i) || 'Upisaću dioptriju';
         var pre = okv.length > 1 ? 'Par ' + (i + 1) + ' (' + it.ime + ') ' : '';
         var sx = nadjiSt(it.staklo);
-        if (sx && (sx.bez || sx.radnja)) { data[pre + 'Dioptrija'] = sx.bez ? 'nije potrebna (bez stakala)' : 'određujemo u radnji'; return; }
+        if (sx && (sx.bez || sx.savet)) { data[pre + 'Dioptrija'] = sx.bez ? 'nije potrebna (bez stakala)' : 'dogovara se telefonom'; return; }
         data[pre + 'Dioptrija'] = nacin + (rxStanje[it.id] && rxStanje[it.id].spec ? ', SPECIJALA (preko granice), cena stakala na upit' : '');
         if (nacin === 'Upisaću dioptriju') {
           var r = function (k) { return v('r' + i + '_' + k); };
@@ -1258,16 +1260,21 @@
           data[pre + 'PD'] = r('pd'); data[pre + 'ADD'] = r('add'); data[pre + 'Datum recepta'] = r('datum');
         }
       });
-      var vrsta = specijala && !uRadnjiSve ? 'upit' : uRadnjiSve ? 'dogovor' : 'porudzbina';
-      if (vrsta === 'upit') {
+      var vrsta = poziv ? 'poziv' : specijala && !uRadnjiSve ? 'upit' : uRadnjiSve ? 'dogovor' : 'porudzbina';
+      if (vrsta === 'poziv') {
+        data._subject = 'POZVATI u roku od 24 h, savet za stakla: ' + f.get('ime');
+        data['Vrsta'] = 'Savet telefonom: pozvati kupca u roku od 24 h da se izaberu stakla.';
+      } else if (vrsta === 'upit') {
         data._subject = 'UPIT za specijalu sa sajta: ' + f.get('ime');
         data['Vrsta'] = 'UPIT, nije porudžbina: dioptrija preko granice (specijala). Pozvati kupca za cenu i rok.';
       } else if (vrsta === 'dogovor') {
         data._subject = 'Dogovor u radnji sa sajta: ' + f.get('ime');
-        data['Vrsta'] = 'Dogovor u radnji: dioptrija i stakla u radnji.';
+        data['Vrsta'] = 'Dogovor u radnji: dioptrija u radnji.';
       } else data['Vrsta'] = bezOkvira ? 'Porudžbina, samo futrole: bez stakala, potvrdni poziv nije potreban; potvrda dana mejlom ili telefonom' + (f.get('email') ? '.' : '; kupac nema email: javiti se telefonom.') : 'Porudžbina';
-      if (uRadnjiSve) {
-        data['Isporuka'] = 'Dogovor u radnji (dioptrija i stakla u radnji), kupac zove ili čeka poziv';
+      if (poziv) {
+        data['Isporuka'] = 'Dogovoriti u pozivu';
+      } else if (uRadnjiSve) {
+        data['Isporuka'] = 'Dogovor u radnji (dioptrija u radnji), kupac zove ili čeka poziv';
       } else if (dostava) {
         data['Isporuka'] = 'Dostava na adresu, pouzeće (gotovina)';
         data['Adresa'] = v('adresa') + ', ' + v('naselje') + ', Beograd';
@@ -1276,7 +1283,7 @@
       }
       data['Napomena'] = v('napomena');
       if (f.get('email')) data._replyto = f.get('email');
-      var btn = uRadnjiSve || specijala ? order.querySelector('.order-poruka') : order.querySelector('.order-submit'), btnTxt = btn.textContent;
+      var btn = !poziv && (uRadnjiSve || specijala) ? order.querySelector('.order-poruka') : order.querySelector('.order-submit'), btnTxt = btn.textContent;
       btn.disabled = true; btn.textContent = 'Šaljem...';
       var api = order.getAttribute('data-api');
       var telo = data;
@@ -1308,6 +1315,7 @@
           writeCart([]);
           try { localStorage.removeItem(PKEY); } catch (e) { /* nije bitno */ }
           var dn = {
+            poziv: ['Hvala, zahtev je poslat.', 'Zovemo Vas u roku od 24 h da zajedno izaberemo stakla i dogovorimo dostavu.'],
             upit: ['Hvala, upit je poslat.', 'Za ovu dioptriju stakla se rade po porudžbini. Javljamo Vam se telefonom sa cenom i rokom, pa tek onda pravimo porudžbinu.'],
             dogovor: ['Hvala, poruka je poslata.', 'Javljamo Vam se telefonom da dogovorimo termin u radnji.']
           }[vrsta];
