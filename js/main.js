@@ -239,7 +239,7 @@
     var fdImg = fd.querySelector('.fd-img'), fdThumbs = fd.querySelector('.fd-thumbs'), fdColors = fd.querySelector('.fd-colors');
     var fdPrev = fd.querySelector('.fd-prev'), fdNext = fd.querySelector('.fd-next');
     var fdCur = null, fdIdx = 0, fdOpener = null, fdPushed = false, fdDodato = false;
-    var fdAdd = fd.querySelector('.fd-add'), fdDone = fd.querySelector('.fd-done');
+    var fdJos = fd.querySelector('.fd-jos'), fdAdd = fd.querySelector('.fd-add'), fdDone = fd.querySelector('.fd-done');
     var fdCenaTxt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' RSD'; };
     var srcset = function (b) { return b + '-800.webp 800w, ' + b + '-1600.webp 1600w'; };
     var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
@@ -277,6 +277,16 @@
         return '<button type="button" data-id="' + cid + '" aria-current="' + (cid === id) + '"' + lab + '><img src="' + c.slike[0] + '-240.webp" alt="" width="240" height="180"></button>';
       }).join('');
       fdColors.querySelectorAll('button').forEach(function (t) { t.addEventListener('click', function () { openFd(t.getAttribute('data-id'), 'replace'); }); });
+      var mod = Object.keys(FUT.modeli), od = mod.indexOf(f.model), jos = [];
+      for (var q = 1; q < mod.length; q++) {
+        var ima = FUT.modeli[mod[(od + q) % mod.length]].filter(function (x) { return !FUT.futrole[x].rasprodato; })[0];
+        if (ima) jos.push(ima);
+      }
+      fdJos.innerHTML = jos.map(function (x) {
+        var c = FUT.futrole[x];
+        return '<button type="button" data-id="' + x + '"><i><img src="' + c.slike[0] + '-400.webp" alt="" width="400" height="300" loading="lazy" decoding="async"></i><span>' + esc(c.naziv) + '</span></button>';
+      }).join('');
+      if (drugaFut) fdJos.scrollLeft = 0;
       fd.querySelector('.fd-cena-n strong').innerHTML = fdCenaTxt(f.cena).replace(' RSD', ' <small>RSD</small>');
       fd.querySelector('.fd-nema').hidden = !f.rasprodato;
       var novo = hist !== 'none' || drugaFut;
@@ -293,6 +303,12 @@
         fdPushed = history.length > n0;
       } else if (hist === 'replace') history.replaceState(fdPushed ? { fd: id } : null, '', '#' + id);
     };
+    fdJos.addEventListener('click', function (e) {
+      var t = e.target.closest('button');
+      if (!t) return;
+      openFd(t.getAttribute('data-id'), 'replace');
+      fd.querySelector('.op-naslov').focus({ preventScroll: true });
+    });
     var hideFd = function () {
       if (fd.open) fd.close();
       document.documentElement.classList.remove('fd-open');
@@ -890,6 +906,7 @@
   if (order) {
     var list = document.getElementById('cart-list');
     var tpl = document.getElementById('cart-item');
+    var cartCena = function (li, t) { li.querySelector('.cart-price').innerHTML = t.replace(' RSD', ' <small>RSD</small>'); };
     var empty = document.getElementById('cart-empty');
     var done = document.getElementById('order-done');
     var err = document.getElementById('order-error');
@@ -994,7 +1011,8 @@
           fl.querySelector('.cart-img').src = it.slika;
           var fa = fl.querySelector('.cart-name'); fa.textContent = it.ime; fa.href = it.url;
           fl.querySelector('.cart-meta').textContent = 'Futrola';
-          fl.querySelector('.cart-price').textContent = fn ? 'Trenutno nema' : rsd(fc);
+          cartCena(fl, fn ? 'Trenutno nema' : rsd(fc));
+          fl.querySelector('.cart-polja').hidden = true;
           fl.querySelectorAll('.field, .cart-fut-tm').forEach(function (x) { x.hidden = true; });
           fl.querySelector('.cart-remove').addEventListener('click', function () {
             writeCart(cartItems().filter(function (x) { return x.id !== it.id; })); render();
@@ -1025,10 +1043,11 @@
         li.querySelector('.cart-img').src = it.slika;
         var a = li.querySelector('.cart-name'); a.textContent = it.ime; a.href = it.url;
         li.querySelector('.cart-meta').textContent = it.boja || '';
-        var okv = it.cena ? rsd(it.cena) : 'na upit';
-        li.querySelector('.cart-price').textContent = !st || st.radnja ? 'Okvir ' + okv + ', stakla u radnji'
-          : st.bez ? 'Okvir ' + okv + ', bez stakala'
-          : 'Okvir ' + okv + ' + stakla ' + (st.cena_od ? 'od ' : '') + rsd(stCena(st)) + (it.cena ? ' = ' + (st.cena_od ? 'od ' : '') + rsd(it.cena + stCena(st)) : '');
+        var stk = !st || st.radnja ? null : stCena(st), odSt = st && st.cena_od ? 'od ' : '', br = function (n) { return rsd(n).replace(' RSD', ''); };
+        cartCena(li, it.cena ? odSt + rsd(it.cena + (stk || 0)) : 'Na upit');
+        li.querySelector('.cart-od').textContent = stk === null ? 'okvir, a stakla birate u radnji'
+          : st.bez ? 'okvir, bez stakala'
+          : 'okvir ' + (it.cena ? br(it.cena) : 'na upit') + ', stakla ' + odSt + br(stk);
         var promeni = function (k, v) { var all = cartItems(); all.forEach(function (x) { if (x.id === it.id) x[k] = v; }); writeCart(all); render(); };
         var sel = li.querySelector('.cart-staklo'); sel.value = it.staklo;
         sel.addEventListener('change', function () { promeni('staklo', sel.value); });
@@ -1051,7 +1070,9 @@
         });
         if (nema) {
           li.classList.add('is-nema');
-          li.querySelector('.cart-price').textContent = 'Trenutno nema';
+          cartCena(li, 'Trenutno nema');
+          li.querySelector('.cart-od').textContent = '';
+          li.querySelector('.cart-polja').hidden = true;
           var np = document.createElement('p');
           np.className = 'cart-nema';
           np.textContent = nemaTekst(it) + (KD.nema[it.slug] === true ? ' Uklonite ga iz korpe ili nas pozovite za sličan okvir.' : ' Uklonite okvir iz korpe, pa na njegovoj strani izaberite drugu boju.');
@@ -1308,7 +1329,7 @@
     });
   }
   var targets = document.querySelectorAll(
-    '.h2, .wall-item, .clip-photo, .svc-list li, .story-text, .visit-block, .visit-map, .link-card, .photo, .cta-panel'
+    '.h2, .wall-item, .clip-photo, .svc-list li, .usl li, .story-text, .visit-block, .visit-map, .link-card, .photo, .cta-panel'
   );
   if (!reduceMotion && 'IntersectionObserver' in window) {
     targets.forEach(function (el) { el.classList.add('reveal'); });
