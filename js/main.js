@@ -255,6 +255,7 @@
       fdImg.alt = f.ime + ', ' + f.pogledi[fdIdx];
       fdThumbs.querySelectorAll('button').forEach(function (t, j) { t.setAttribute('aria-current', j === fdIdx ? 'true' : 'false'); });
       fdPrev.hidden = fdNext.hidden = n < 2;
+      fd.querySelector('.fd-tacke').innerHTML = n < 2 ? '' : f.slike.map(function (x, j) { return '<i' + (j === fdIdx ? ' class="on"' : '') + '></i>'; }).join('');
       if (n > 1) { [fdIdx + 1, fdIdx - 1].forEach(function (k) { var im = new Image(); im.src = f.slike[(k + n) % n] + '-1600.webp'; }); }
     };
 
@@ -263,21 +264,21 @@
       if (!f) return;
       var drugaFut = fdCur !== id;  // potvrda "Dodato u korpu" važi samo za futrolu koja je dodata
       fdCur = id;
-      fd.querySelector('.fd-title').textContent = f.ime;
-      fd.querySelector('.fd-opis').textContent = f.opis;
+      fd.querySelector('.op-naslov').textContent = 'Futrola ' + f.naziv;
+      fd.querySelector('.fd-opis-n').textContent = f.opis;
+      fd.querySelector('.fd-boja').textContent = f.boja;
       fdThumbs.innerHTML = f.slike.length < 2 ? '' : f.slike.map(function (b, j) {
         return '<button type="button" aria-label="' + esc(f.pogledi[j]) + '"><img src="' + b + '-240.webp" alt="" width="240" height="180"></button>';
       }).join('');
       fdThumbs.querySelectorAll('button').forEach(function (t, j) { t.addEventListener('click', function () { showFd(j); }); });
       fdColors.innerHTML = FUT.modeli[f.model].map(function (cid) {
         var c = FUT.futrole[cid];
-        var lab = c.rasprodato ? ' aria-label="' + esc(c.boja) + ', trenutno nema" class="fd-c--nema"' : '';
-        return '<button type="button" data-id="' + cid + '" aria-current="' + (cid === id) + '"' + lab + '><img src="' + c.slike[0] + '-240.webp" alt="" width="240" height="180"><span>' + esc(c.boja) + '</span></button>';
+        var lab = ' title="' + esc(c.boja) + '" aria-label="' + esc(c.boja) + (c.rasprodato ? ', trenutno nema" class="fd-c--nema"' : '"');
+        return '<button type="button" data-id="' + cid + '" aria-current="' + (cid === id) + '"' + lab + '><img src="' + c.slike[0] + '-240.webp" alt="" width="240" height="180"></button>';
       }).join('');
       fdColors.querySelectorAll('button').forEach(function (t) { t.addEventListener('click', function () { openFd(t.getAttribute('data-id'), 'replace'); }); });
-      fd.querySelector('.fd-cena strong').textContent = f.rasprodato ? 'Trenutno nema' : fdCenaTxt(f.cena);
-      fd.querySelector('.fd-cena span').textContent = f.rasprodato ? 'Ove futrole trenutno nema. Izaberite drugu boju ili nas pozovite.'
-        : 'Besplatna dostava u Beogradu ili preuzimanje u radnji.';
+      fd.querySelector('.fd-cena-n strong').innerHTML = fdCenaTxt(f.cena).replace(' RSD', ' <small>RSD</small>');
+      fd.querySelector('.fd-nema').hidden = !f.rasprodato;
       var novo = hist !== 'none' || drugaFut;
       if (novo) { clearTimeout(fdAdd._t); fdAdd.classList.remove('is-dodato'); fdDone.hidden = true; }
       if (f.rasprodato) { clearTimeout(fdAdd._t); fdAdd.classList.remove('is-dodato'); fdDone.hidden = true; fdAdd.textContent = 'Trenutno nema'; }
@@ -572,10 +573,28 @@
         var x = OK.stakla[parseInt(r.value, 10)];
         op.querySelector('.op-staklo').value = x.naziv;
         op.querySelector('.op-st-izabrano').textContent = x.naziv;
-        op.querySelector('.op-st-opis').textContent = x.opis;
         opUkupno();
       });
     });
+    var skT = op.querySelector('.sk-traka');
+    if (skT) {
+      var skP = op.querySelector('.sk-prev'), skN = op.querySelector('.sk-next');
+      var skStr = function () { skP.hidden = skT.scrollLeft < 8; skN.hidden = skT.scrollLeft + skT.clientWidth > skT.scrollWidth - 8; };
+      var skPomeri = function (s) { skT.scrollBy({ left: s * 284, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      skP.addEventListener('click', function () { skPomeri(-1); });
+      skN.addEventListener('click', function () { skPomeri(1); });
+      skT.addEventListener('scroll', skStr, { passive: true });
+      window.addEventListener('resize', skStr);
+      var skTab = op.querySelectorAll('.sk-tab button');
+      skTab.forEach(function (b) {
+        b.addEventListener('click', function () {
+          skTab.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          skT.querySelectorAll('.sk').forEach(function (k) { k.hidden = k.getAttribute('data-g') !== b.getAttribute('data-g'); });
+          skT.scrollLeft = 0; skStr();
+        });
+      });
+      skStr();
+    }
     opUkupno();
     var fuEl = document.getElementById('fut-uz-data');
     if (fuEl && opFut) {
