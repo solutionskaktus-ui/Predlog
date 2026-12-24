@@ -568,11 +568,22 @@
       var sc = st.cena || st.cena_od;
       el.innerHTML = 'Ukupno' + (st.cena_od ? ' od' : '') + ': <b>' + tacke(c + sc) + ' RSD</b> <span>(okvir ' + tacke(c) + ' + stakla ' + (st.cena_od ? 'od ' : '') + tacke(sc) + ')</span>';
     };
+    var opStBoja = function () { var b = op.querySelector('.sk-tk [aria-pressed="true"]'); return b ? b.getAttribute('data-boja') : ''; };
+    op.querySelectorAll('.sk-tk button').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        var k = b.closest('.sk'), im = k.querySelector('.sk-slika img'), sl = b.getAttribute('data-slika'), r = k.querySelector('input');
+        k.querySelectorAll('.sk-tk button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        k.querySelector('.sk-boja-ime').textContent = b.getAttribute('data-boja');
+        im.srcset = sl + '-400.webp 400w, ' + sl + '-800.webp 800w'; im.src = sl + '-800.webp';
+        r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
     op.querySelectorAll('.op-st input').forEach(function (r) {
       r.addEventListener('change', function () {
         var x = OK.stakla[parseInt(r.value, 10)];
         op.querySelector('.op-staklo').value = x.naziv;
-        op.querySelector('.op-st-izabrano').textContent = x.naziv;
+        op.querySelector('.op-st-izabrano').textContent = x.naziv + (x.boje ? ', ' + opStBoja() : '');
         opUkupno();
       });
     });
@@ -583,14 +594,31 @@
       var skPomeri = function (s) { skT.scrollBy({ left: s * 284, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
       skP.addEventListener('click', function () { skPomeri(-1); });
       skN.addEventListener('click', function () { skPomeri(1); });
-      skT.addEventListener('scroll', skStr, { passive: true });
+      var skTab = [].slice.call(op.querySelectorAll('.sk-tab button')), skObj = op.querySelector('.sk-objasni');
+      var skKar = [].slice.call(skT.querySelectorAll('.sk')), skJedno = skTab[0], skSam = 0;
+      var skOznaci = function (b) {
+        if (b.getAttribute('data-g') === 'jedno') skJedno = b;
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        skTab.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        skObj.textContent = b.getAttribute('data-t');
+      };
+      var skPrati = function () {
+        skStr();
+        if (Date.now() < skSam) return;  // niz se pomera sam posle klika na dugme
+        var sr = skT.getBoundingClientRect(), c = sr.left + sr.width / 2, naj = null, raz = 1e9;
+        skKar.forEach(function (k) { var r = k.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - c); if (d < raz) { raz = d; naj = k; } });
+        skOznaci(naj.getAttribute('data-g') === 'dve' ? skTab[2] : skJedno);
+      };
+      skT.addEventListener('scroll', skPrati, { passive: true });
+      ['touchstart', 'wheel', 'pointerdown'].forEach(function (e) { skT.addEventListener(e, function () { skSam = 0; }, { passive: true }); });
       window.addEventListener('resize', skStr);
-      var skTab = op.querySelectorAll('.sk-tab button');
       skTab.forEach(function (b) {
         b.addEventListener('click', function () {
-          skTab.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-          skT.querySelectorAll('.sk').forEach(function (k) { k.hidden = k.getAttribute('data-g') !== b.getAttribute('data-g'); });
-          skT.scrollLeft = 0; skStr();
+          var prva = skKar.filter(function (k) { return k.getAttribute('data-g') === b.getAttribute('data-g'); })[0];
+          skSam = Date.now() + 900;
+          skOznaci(b);
+          skT.scrollBy({ left: prva.getBoundingClientRect().left - skT.getBoundingClientRect().left - parseFloat(getComputedStyle(skT).paddingLeft),
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
       });
       skStr();
@@ -641,7 +669,7 @@
       var dodato = dodajUKorpu(OK, {
         slug: OK.slug, ime: OK.ime, boja: b.boja, sifra: b.sifra, cena: b.cena || OK.cena || 0,
         slika: b.slike[0] + '-800.webp', url: '/Predlog/okviri/' + OK.slug + '/' + (OK.boje.length > 1 ? '?boja=' + b.slug : ''),
-        staklo: op.querySelector('.op-staklo').value, futrola: opFut ? opFut.value : '', fut: true, tm: !OK.futrola
+        staklo: op.querySelector('.op-staklo').value, stBoja: op.querySelector('.sk-tk') && op.querySelector('.sk-tk').closest('.sk').querySelector('input').checked ? opStBoja() : '', futrola: opFut ? opFut.value : '', fut: true, tm: !OK.futrola
       });
       if (!dodato) { opDostupno(); return; }
       opDone.hidden = false;
@@ -983,6 +1011,8 @@
         }
         var st = nadjiSt(it.staklo);
         if (!st) { it.staklo = RADNJA; st = nadjiSt(RADNJA); ispravka = true; }
+        var sbo = st && st.boje || [], sb = sbo.indexOf(it.stBoja) > -1 ? it.stBoja : sbo[0] || '';
+        if ((it.stBoja || '') !== sb) { it.stBoja = sb; ispravka = true; }
         var tmOkvir = it.tm || /^tony-morgan/.test(it.slug || '');
         if (tmOkvir && it.futrola) { it.futrola = ''; ispravka = true; }
         var nema = nemaOkvira(it);
@@ -1002,6 +1032,12 @@
         var promeni = function (k, v) { var all = cartItems(); all.forEach(function (x) { if (x.id === it.id) x[k] = v; }); writeCart(all); render(); };
         var sel = li.querySelector('.cart-staklo'); sel.value = it.staklo;
         sel.addEventListener('change', function () { promeni('staklo', sel.value); });
+        if (sbo.length) {
+          var sbs = li.querySelector('.cart-stboja');
+          sbo.forEach(function (n) { sbs.appendChild(new Option(n, n)); });
+          sbs.value = sb; li.querySelector('.cart-stboja-wrap').hidden = false;
+          sbs.addEventListener('change', function () { promeni('stBoja', sbs.value); });
+        }
         var fw = li.querySelector('.cart-fut-wrap'), fs = li.querySelector('.cart-fut'), ftm = li.querySelector('.cart-fut-tm');
         if (ftm) ftm.hidden = !tmOkvir;
         if (fw) {
@@ -1177,7 +1213,7 @@
         if (st && st.cena_od) od = true;
         var sc = !st || st.radnja ? 'bira se u radnji' : st.bez ? '0' : (st.cena_od ? 'od ' : '') + rsd(stCena(st));
         return (i + 1) + '. ' + it.ime + (it.boja ? ', ' + it.boja : '') + (it.sifra ? ' (šifra ' + it.sifra + ')' : '') +
-          ', okvir ' + (it.cena ? rsd(it.cena) : 'cena na upit') + ', stakla: ' + it.staklo + ' (' + sc + ')' + (tmOkvir ? ', futrola: Tony Morgan (uz okvir)' : it.futrola ? ', futrola: ' + it.futrola : '');
+          ', okvir ' + (it.cena ? rsd(it.cena) : 'cena na upit') + ', stakla: ' + it.staklo + (it.stBoja ? ', boja ' + it.stBoja : '') + ' (' + sc + ')' + (tmOkvir ? ', futrola: Tony Morgan (uz okvir)' : it.futrola ? ', futrola: ' + it.futrola : '');
       });
       var v = function (k) { return String(f.get(k) || '').trim() || '-'; };
       var data = {
@@ -1227,7 +1263,7 @@
         telo = {
           stavke: items.map(function (it) {
             if (jeFut(it)) return { vrsta: 'futrola', id: it.fid };
-            return { slug: it.slug, boja: it.boja, staklo: it.staklo, futrola: it.tm || /^tony-morgan/.test(it.slug || '') ? '' : it.futrola || '' };
+            return { slug: it.slug, boja: it.boja, staklo: it.staklo, staklo_boja: it.stBoja || '', futrola: it.tm || /^tony-morgan/.test(it.slug || '') ? '' : it.futrola || '' };
           }),
           dioptrija: items.map(function (it) {
             var i = okv.indexOf(it);
